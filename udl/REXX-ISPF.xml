@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="Windows-1252" ?>
+<NotepadPlus>
+	<UserLang name="REXX (ISPF)" ext="rexx rex exec" udlVersion="2.1">
+		<Settings>
+			<Global caseIgnored="yes" allowFoldOfComments="no" foldCompact="no" forcePureLC="0" decimalSeparator="0" />
+			<Prefix Keywords1="no" Keywords2="no" Keywords3="no" Keywords4="no" Keywords5="no" Keywords6="no" Keywords7="no" Keywords8="no" />
+		</Settings>
+		<KeywordLists>
+			<Keywords name="Comments">00/* 01 02*/ 03 04 05</Keywords>
+			<Keywords name="Numbers, prefix1, prefix2, prefix3, prefix4, suffix1, suffix2, suffix3, suffix4, range, range+">000000000000</Keywords>
+			<Keywords name="Operators">=+-*/|&amp;&lt;&gt;(),:;~^%</Keywords>
+			<Keywords name="Folders in code1, open, middle, close, open in comment, close in comment, fold">00DO 01 02END 03 04 05 06 07 08</Keywords>
+			<Keywords name="Folders in code2, open, middle, close, open in comment, close in comment, fold">00SELECT 01WHEN 02OTHERWISE 03 04 05END 06 07 08</Keywords>
+			<Keywords name="Folders in comment, open, middle, close, fold">00 01 02 03</Keywords>
+			<Keywords name="Markers, open, middle, close, open all, close all">00 01 02 03 04</Keywords>
+			<Keywords name="Keywords1">ADDRESS SAY PULL PARSE ARG UPPER DROP LEAVE ITERATE RETURN EXIT CALL INTERPRET NUMERIC SIGNAL TRACE PROCEDURE EXPOSE SELECT WHEN OTHERWISE NOP IF THEN ELSE DO END UNTIL WHILE FOR BY TO VAR VALUE WITH SOURCE PULL STRICT USE DIGITS FORM FUZZ OFF ALLOUT CHECK DESC ERROR FAILURE HALT IN LATIN NAMED NUMBERS NORMAL NOTREADY PROPAGATE RELATIVE SCIENTIFIC STRING SYNTAX USER VERSION LINES</Keywords>
+			<Keywords name="Keywords2">TSO ISPEXEC ISREDIT CMS XEDIT ENVIRONMENT ADDRESS1 MVS LINKPGM REXXIRXJCL</Keywords>
+			<Keywords name="Keywords3">ALLOC ALLOCATE ATTRIB CALL DELETE EXEC EXECIO EXECUTE FREE LIBDEF LISTDS LOGON LOGOFF NEWSTACK DELSTACK QBUF QSTACK SETVARS TBVCLEAR TBCLOSE TBCREATE TBADD TBDELETE TBEND TBGET TBPUT TBQUERY TBSKIP TBTOP TBMOD TBSORT VGET VPUT VRESET EDIT GETMAIN PUTMAIN TSO</Keywords>
+			<Keywords name="Keywords4">ISPEXEC VDEFINE VUNDEFINE VGET VPUT TBQUERY TBVCLEAR CONTROL DISPLAY ERROR EXIT RETURN SELECT SERVICE</Keywords>
+			<Keywords name="Keywords5">SUBSTR POS LENGTH WORDS WORD DATE TIME ABBREV ABBREVIATE ABS BITAND BITOR BITXOR B2X C2D C2X CENTER CENTRE CHANGESTR COMPARE COPIES COUNTSTR DATATYPE DELSTR DELWORD DIGITS D2C D2X ERRORTEXT FORMAT FUZZ INSERT LASTPOS LEFT LINESIZE MAX MIN OVERLAY QUEUED RANDOM REVERSE RIGHT SIGN SOURCELINE SPACE STRIP SUBWORD SYMBOL TRANSLATE TRUNC VALUE VERIFY WORDINDEX WORDLENGTH WORDPOS XRANGE X2B X2C X2D USERID STORAGE OUTTRAP MSG SWAP</Keywords>
+			<Keywords name="Keywords6">RC RESULT SIGL SOURCE VERSION SYSDATE SYSTIME SYSUID SYSNAME SYSNODE SYSENV SYSPROC</Keywords>
+			<Keywords name="Keywords7">TRACE ALL COMMAND INTERACTIVE RESULTS OFF L R I S O E F N</Keywords>
+			<Keywords name="Keywords8">NOT OPERATOR</Keywords>
+			<Keywords name="Identifiers">FOREVER COUNT</Keywords>
+			<Keywords name="Delimiters">00&apos; 01&apos; 02&apos; 03&quot; 04&quot; 05&quot; 06 07 08 09 10 11</Keywords>
+		</KeywordLists>
+		<Styles>
+			<WordsStyle name="DEFAULT" fgColor="000000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="COMMENTS" fgColor="008000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="NUMBER" fgColor="008080" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="OPERATOR" fgColor="000000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="FOLDER IN CODE1" fgColor="000080" bgColor="FFFFFF" fontName="" fontStyle="1" fontSize="" />
+			<WordsStyle name="FOLDER IN CODE2" fgColor="000080" bgColor="FFFFFF" fontName="" fontStyle="1" fontSize="" />
+			<WordsStyle name="Keyword group 1" fgColor="000080" bgColor="FFFFFF" fontName="" fontStyle="1" fontSize="" />
+			<WordsStyle name="Keyword group 2" fgColor="800000" bgColor="FFFFFF" fontName="" fontStyle="1" fontSize="" />
+			<WordsStyle name="Keyword group 3" fgColor="000000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Keyword group 4" fgColor="800000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Keyword group 5" fgColor="008080" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Keyword group 6" fgColor="000080" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Keyword group 7" fgColor="000000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Keyword group 8" fgColor="000000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Identifiers" fgColor="000000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Delimiter 1" fgColor="808000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+			<WordsStyle name="Delimiter 2" fgColor="808000" bgColor="FFFFFF" fontName="" fontStyle="0" fontSize="" />
+		</Styles>
+	</UserLang>
+</NotepadPlus>

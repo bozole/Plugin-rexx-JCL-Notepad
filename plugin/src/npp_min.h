@@ -1,0 +1,45 @@
+// npp_min.h — Minimal Notepad++ plugin interface subset.
+//
+// Values verified against notepad-plus-plus/master:
+//   PowerEditor/src/Misc/PluginsManager/PluginInterface.h
+//   PowerEditor/src/Misc/PluginsManager/Notepad_plus_msgs.h
+// Only what this plugin needs is kept here.
+
+#pragma once
+
+#include <windows.h>
+
+#define NPPMSG (WM_USER + 1000)
+#define NPPM_GETCURRENTSCINTILLA (NPPMSG + 4)
+#define NPPM_GETFULLPATHFROMFILEID (NPPMSG + 9)
+#define NPPM_GETPLUGINSCONFIGDIR (NPPMSG + 46)
+#define NPPM_GETCURRENTBUFFERID (NPPMSG + 60)
+
+#define NPPN_FIRST 1000
+#define NPPN_READY (NPPN_FIRST + 1)
+#define NPPN_BUFFERACTIVATED (NPPN_FIRST + 10)
+
+struct NppData {
+    HWND _nppHandle;
+    HWND _scintillaMainHandle;
+    HWND _scintillaSecondHandle;
+};
+
+typedef void (*PFUNCPLUGINCMD)();
+
+struct ShortcutKey {
+    bool _isCtrl;
+    bool _isAlt;
+    bool _isShift;
+    UCHAR _key;
+};
+
+struct FuncItem {
+    wchar_t _itemName[64];
+    PFUNCPLUGINCMD _pFunc;
+    int _cmdID;
+    bool _init2Check;
+    ShortcutKey *_pShKey;
+};
+
+const int menuItemSize = sizeof(FuncItem); // 64

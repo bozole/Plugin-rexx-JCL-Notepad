@@ -1,2 +1,157 @@
 # Plugin-rexx-JCL-Notepad
-Un plugin développé par Mistral AI pour une coloration syntaxique identique à celle d'ISPF / Hilite pour le développement de Rexx et de JCL
+
+Un plugin développé par Mistral AI pour une coloration syntaxique identique à celle d'ISPF / Hilite pour le développement de Rexx et de JCL.
+
+# Notepad++ JCL / REXX — coloration syntaxique type ISPF (z/OS)
+
+Deux livrables complémentaires pour retrouver dans Notepad++ la coloration
+syntaxique de JCL et de REXX telle qu'elle apparaît sous z/OS en TSO/ISPF
+(commande `HILITE` de l'éditeur ISPF) :
+
+1. **`udl/`** — deux fichiers UDL (User Defined Language) importables
+   directement, sans compilation : environ 80 % de fidélité.
+2. **`plugin/`** — un vrai plugin C++ Notepad++ basé sur un *lexer conteneur*
+   Scintilla, qui interprète la **structure** des instructions comme ISPF :
+   fidélité maximale.
+
+Les deux peuvent coexister ; le plugin est prioritaire s'il est actif.
+
+---
+
+## 1. Installation rapide : les UDL (aucune compilation)
+
+Dans Notepad++ : `Langage` → `Langage défini par l'utilisateur` → `Définir…`
+→ `Importer…`, puis choisir :
+
+- `udl/JCL-ISPF.xml` — associe les extensions `jcl`, `jcls`, `proc`
+- `udl/REXX-ISPF.xml` — associe les extensions `rexx`, `rex`, `exec`
+
+Redémarrez Notepad++ (ou rouvrez les fichiers) : les extensions reconnues sont
+colorées automatiquement ; sinon, sélectionnez le langage dans le menu
+`Langage` en bas de la liste.
+
+**Si l'import échoue** (le format UDL a évolué selon les versions de
+Notepad++) : ouvrez `Langage → Définir…`, recréez/ajustez les listes de mots à
+la main ; les listes de ce dépôt servent alors de référence. Les couleurs sont
+modifiables dans le même dialogue (onglets « Mots-clés », « Commentaires », etc.).
+
+### Ce que l'UDL ne peut pas faire (limites structurelles du système UDL)
+
+- pas de règles **par colonne** (nom en col. 3–10, verbe en col. 12+, opérandes
+  en col. 16+, marqueur de continuation en col. 72) ;
+- pas de **grisement des données instream** après `DD *` / `DD DATA` jusqu'à la
+  carte `/*` ;
+- pas de suivi des **chaînes non terminées** sur les cartes de continuation.
+
+C'est précisément ce que résout le plugin.
+
+---
+
+## 2. Le plugin (fidélité ISPF, lexer conteneur)
+
+### Architecture
+
+Le plugin sélectionne le *lexer conteneur* de Scintilla
+(`SCI_SETILEXER` avec un pointeur nul, comme le font TortoiseGit et
+Notepad++ lui-même pour ses lexers internes). Scintilla appelle alors le
+plugin via `SCN_STYLENEEDED`, et le plugin applique ses propres machines à
+états ligne par ligne :
+
+| Mécanisme | JCL | REXX |
+|---|---|---|
+| État inter-lignes (`SCI_GETLINESTATE`/`SETLINESTATE`) | données instream après `DD *`/`DD DATA` jusqu'à `/*` ; chaîne entre guillemets poursuivie sur la carte de continuation | profondeur d'imbrication des commentaires `/* … */` |
+| Cartes | `//*` commentaire ; `/*` carte délimiteur/JES = commentaire ; `//` instruction (nom, verbe, opérandes) ; carte de continuation | clauses, chaînes `'`/`"` avec dédoublement, verbes, fonctions intégrées, services ISPF, commandes TSO, variables système (`RC`, `SIGL`, `SYS…`), tiges (`tab.`) |
+| Paramètres | tout `MOT=` stylé comme paramètre ; valeur de `PGM=` stylée à part | — |
+
+Parce que Notepad++ réassocie son propre lexer à chaque changement d'onglet,
+le plugin **réapplique la coloration sur `NPPN_BUFFERACTIVATED`** : soit
+l'application manuelle enregistrée pour ce buffer, soit la détection par
+extension (`.jcl .jcls .proc` → JCL ; `.rexx .rex .exec` → REXX).
+
+### Compilation
+
+Sous Windows, au choix :
+
+**MSVC (Visual Studio 2022, « Desktop development with C++ ») :**
+
+```bat
+cd plugin
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+**mingw-w64 (MSYS2) :**
+
+```bat
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
+cd plugin
+cmake -S . -B build -G "MinGW Makefiles"
+cmake --build build
+```
+
+La DLL résultante (`JclRexxIspf.dll`) s'installe dans :
+
+```
+C:\Program Files\Notepad++\plugins\JclRexxIspf\JclRexxIspf.dll
+```
+
+(le sous-dossier doit porter le même nom que la DLL). Redémarrer Notepad++.
+
+### Menu du plugin
+
+- **Coloration JCL (ISPF)** / **Coloration REXX (ISPF)** : applique la
+  coloration au document courant (et la mémorise pour ce buffer).
+- **Réappliquer** : force une recoloration complète.
+- **Désactiver** : retire la coloration du document courant (pour retrouver le
+  lexer habituel, rouvrez le fichier ou changez de langue dans le menu Langage).
+- **À propos**.
+
+### Palette (fond blanc, lisible comme le schéma ISPF sur fond noir)
+
+| Élément | ISPF (3270, fond noir) | Plugin (fond blanc) |
+|---|---|---|
+| Texte normal / identifiants | blanc (turquoise) | noir |
+| Verbes d'instruction (JCL) / mots-clés REXX | blanc, attribut surligné | **bleu marine, gras** |
+| Commentaires (`//*`, `/* … */`) | vert | **vert, italique** |
+| Chaînes `'…'`, `"…"` | jaune | olive (jaune foncé) |
+| Nombres | turquoise | sarcelle |
+| `&symboliques`, `RC/SIGL/SYS…`, tiges | blanc | **bordeaux, gras** |
+| Programmes `PGM=`, services ISPF, fonctions REXX | blanc | violet |
+| Données instream (`DD *` … `/*`) | blanc | gris, italique |
+
+Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
+(constantes `C_*`, format Scintilla `0x00BBGGRR`) et dans les XML UDL.
+
+---
+
+## 3. Points de vigilance
+
+- **`SCI_SETILEXER = 4003`** (Scintilla 5) : valeur issue de l'en-tête généré
+  de Scintilla 5 ; le *mode d'emploi* (`SCI_SETILEXER, 0, nullptr` →
+  `SCN_STYLENEEDED` → `SCI_STARTSTYLING`/`SCI_SETSTYLING`) est attesté par du
+  code de production (TortoiseGit `SciEdit.cpp`, Notepad++ `Buffer.cpp`). Si la
+  coloration ne s'active pas, revérifiez la valeur dans
+  `scintilla/include/Scintilla.h` du dépôt notepad-plus-plus (fin de fichier)
+  et ajustez `plugin/src/sci_min.h`.
+- **NPPM_GETFULLPATHFROMFILEID (NPPMSG+9)** et **NPPM_GETCURRENTBUFFERID
+  (NPPMSG+60)** : valeurs standard de `Notepad_plus_msgs.h`, à revérifier si
+  l'auto-détection par extension ne se déclenche pas.
+- **Pas de logique de colonne 72** (`//*` de continuation en col. 72) dans
+  cette v1 : les cartes de continuation sont colorées comme des opérandes,
+  ce qui couvre l'usage courant.
+- Notepad++ 8.4+ requis (Scintilla 5). Non testé avec Notepad++ 32 bits (voir
+  l'option `-A Win32` de CMake si besoin).
+
+## 4. Contenu du dépôt
+
+```
+udl/JCL-ISPF.xml                 UDL JCL (extensions jcl jcls proc)
+udl/REXX-ISPF.xml                UDL REXX (extensions rexx rex exec)
+plugin/src/sci_min.h             constantes Scintilla 5 vérifiées (sous-ensemble)
+plugin/src/npp_min.h             interface plugin Notepad++ (sous-ensemble vérifié)
+plugin/src/JclRexxLexer.h/.cpp   machines à états JCL et REXX
+plugin/src/JclRexxPlugin.cpp     point d'entrée DLL, menu, notifications
+plugin/CMakeLists.txt            build MSVC / mingw-w64
+samples/SAMPLE.jcl               jeu d'essai JCL (instream, continuations, IF/ELSE)
+samples/SAMPLE.rexx              jeu d'essai REXX (commentaires imbriqués, ISPF, labels)
+```

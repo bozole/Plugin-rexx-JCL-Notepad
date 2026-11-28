@@ -1,0 +1,167 @@
+// JclRexxPlugin.cpp — Notepad++ plugin entry point.
+//
+// Uses a Scintilla container lexer (SCI_SETILEXER with a null ILexer5) so the
+// plugin itself performs the styling when Scintilla sends SCN_STYLENEEDED.
+// Because Notepad++ re-associates its own lexer on every buffer activation,
+// the highlighting is re-applied on NPPN_BUFFERACTIVATED, either from the
+// manual override map or from the file extension.
+
+#include "npp_min.h"
+#include "sci_min.h"
+#include "JclRexxLexer.h"
+
+#include <map>
+#include <string>
+
+static NppData g_npp{};
+static std::map<uptr_t, LangMode> g_modes;
+static LangMode g_hwndMode[2] = { LANG_NONE, LANG_NONE };
+
+static const wchar_t *const kJclExt[]  = { L".jcl", L".jcls", L".proc", nullptr };
+static const wchar_t *const kRexxExt[] = { L".rexx", L".rex", L".exec", nullptr };
+
+static HWND CurrentSci() {
+    int which = -1;
+    ::SendMessage(g_npp._nppHandle, NPPM_GETCURRENTSCINTILLA, 0, reinterpret_cast<LPARAM>(&which));
+    if (which != 0 && which != 1) return nullptr;
+    return which == 0 ? g_npp._scintillaMainHandle : g_npp._scintillaSecondHandle;
+}
+
+static int SciIndex(HWND h) {
+    if (h == g_npp._scintillaMainHandle) return 0;
+    if (h == g_npp._scintillaSecondHandle) return 1;
+    return -1;
+}
+
+static uptr_t CurrentBufferId() {
+    return static_cast<uptr_t>(::SendMessage(g_npp._nppHandle, NPPM_GETCURRENTBUFFERID, 0, 0));
+}
+
+static std::wstring PathOfBuffer(uptr_t id) {
+    wchar_t buf[MAX_PATH + 1] = {};
+    ::SendMessage(g_npp._nppHandle, NPPM_GETFULLPATHFROMFILEID, static_cast<WPARAM>(id),
+                  reinterpret_cast<LPARAM>(buf));
+    return buf;
+}
+
+static LangMode ModeFromPath(const std::wstring &path) {
+    size_t dot = path.find_last_of(L'.');
+    if (dot == std::wstring::npos) return LANG_NONE;
+    std::wstring ext = path.substr(dot);
+    for (int i = 0; kJclExt[i]; ++i)
+        if (_wcsicmp(ext.c_str(), kJclExt[i]) == 0) return LANG_JCL;
+    for (int i = 0; kRexxExt[i]; ++i)
+        if (_wcsicmp(ext.c_str(), kRexxExt[i]) == 0) return LANG_REXX;
+    return LANG_NONE;
+}
+
+static void SetStyle(HWND h, LangMode m) {
+    ::SendMessage(h, SCI_SETILEXER, 0, 0);
+    JclRexx::ApplyStyles(h, m);
+    ::SendMessage(h, SCI_CLEARDOCUMENTSTYLE, 0, 0);
+    Sci_Position len = static_cast<Sci_Position>(::SendMessage(h, SCI_GETLENGTH, 0, 0));
+    JclRexx::StyleRange(h, 0, len, m);
+}
+
+static void ApplyToCurrentBuffer(LangMode m) {
+    HWND h = CurrentSci();
+    if (!h) return;
+    uptr_t id = CurrentBufferId();
+    g_modes[id] = m;
+    int idx = SciIndex(h);
+    if (idx >= 0) g_hwndMode[idx] = m;
+    SetStyle(h, m);
+}
+
+static void OnBufferActivated(uptr_t id) {
+    auto it = g_modes.find(id);
+    LangMode m = LANG_NONE;
+    if (it != g_modes.end()) {
+        m = it->second;
+    } else {
+        m = ModeFromPath(PathOfBuffer(id));
+        if (m != LANG_NONE) g_modes[id] = m;
+    }
+    HWND h = CurrentSci();
+    if (!h) return;
+    int idx = SciIndex(h);
+    if (idx >= 0) g_hwndMode[idx] = m;
+    if (m != LANG_NONE) SetStyle(h, m);
+}
+
+static void CmdApplyJcl()  { ApplyToCurrentBuffer(LANG_JCL); }
+static void CmdApplyRexx() { ApplyToCurrentBuffer(LANG_REXX); }
+
+static void CmdReapply() {
+    HWND h = CurrentSci();
+    if (!h) return;
+    uptr_t id = CurrentBufferId();
+    auto it = g_modes.find(id);
+    LangMode m = (it != g_modes.end()) ? it->second : ModeFromPath(PathOfBuffer(id));
+    if (m != LANG_NONE) ApplyToCurrentBuffer(m);
+}
+
+static void CmdDisable() {
+    HWND h = CurrentSci();
+    if (!h) return;
+    g_modes.erase(CurrentBufferId());
+    int idx = SciIndex(h);
+    if (idx >= 0) g_hwndMode[idx] = LANG_NONE;
+    ::SendMessage(h, SCI_CLEARDOCUMENTSTYLE, 0, 0);
+    ::SendMessage(h, SCI_STYLECLEARALL, 0, 0);
+}
+
+static void CmdAbout() {
+    ::MessageBoxW(g_npp._nppHandle,
+                  L"Coloration syntaxique JCL / REXX type ISPF (z/OS TSO)\n"
+                  L"Lexer conteneur Scintilla — compatible Notepad++ 8.4+ (Scintilla 5)\n\n"
+                  L"Menu : Coloration JCL, Coloration REXX, Réappliquer, Désactiver.",
+                  L"JCL/REXX ISPF — À propos", MB_OK | MB_ICONINFORMATION);
+}
+
+static FuncItem g_funcs[] = {
+    { L"Coloration JCL (ISPF)",  CmdApplyJcl,  0, false, nullptr },
+    { L"Coloration REXX (ISPF)", CmdApplyRexx, 0, false, nullptr },
+    { L"Réappliquer",            CmdReapply,   0, false, nullptr },
+    { L"Désactiver",             CmdDisable,   0, false, nullptr },
+    { L"À propos",               CmdAbout,     0, false, nullptr },
+};
+
+extern "C" __declspec(dllexport) void setInfo(NppData data) {
+    g_npp = data;
+}
+
+extern "C" __declspec(dllexport) const wchar_t *getName() {
+    return L"JCL/REXX ISPF";
+}
+
+extern "C" __declspec(dllexport) FuncItem *getFuncsArray(int *nb) {
+    *nb = static_cast<int>(sizeof(g_funcs) / sizeof(g_funcs[0]));
+    return g_funcs;
+}
+
+extern "C" __declspec(dllexport) void beNotified(SCNotification *scn) {
+    if (!scn) return;
+    if (scn->nmhdr.code == SCN_STYLENEEDED) {
+        HWND h = scn->nmhdr.hwndFrom;
+        int idx = SciIndex(h);
+        LangMode m = idx >= 0 ? g_hwndMode[idx] : LANG_NONE;
+        if (m != LANG_NONE) {
+            Sci_Position start = static_cast<Sci_Position>(::SendMessage(h, SCI_GETENDSTYLED, 0, 0));
+            Sci_Position len = static_cast<Sci_Position>(::SendMessage(h, SCI_GETLENGTH, 0, 0));
+            JclRexx::StyleRange(h, start, len, m);
+        }
+        return;
+    }
+    if (scn->nmhdr.code == NPPN_BUFFERACTIVATED) {
+        OnBufferActivated(static_cast<uptr_t>(scn->nmhdr.idFrom));
+    }
+}
+
+extern "C" __declspec(dllexport) LRESULT messageProc(UINT, WPARAM, LPARAM) {
+    return TRUE;
+}
+
+extern "C" __declspec(dllexport) BOOL isUnicode() {
+    return TRUE;
+}

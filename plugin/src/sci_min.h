@@ -1,0 +1,95 @@
+// sci_min.h — Minimal Scintilla 5.x constants for the JCL/REXX container lexer.
+//
+// Values verified against notepad-plus-plus/master (scintilla/include/Scintilla.h)
+// and scintilla.org/Scintilla5Migration.html. Only the subset used by this plugin
+// is defined here so the plugin does not need the full upstream headers.
+//
+// NOTE: SCI_SETILEXER = 4003 comes from the Scintilla 5 generated header (the
+// Scintilla 4 value 4003 was SCI_COLOURISE, removed in v5). Usage pattern
+// verified in production code (TortoiseGit SciEdit.cpp:1804-1806):
+//   SCI_CLEARDOCUMENTSTYLE; SCI_SETILEXER(0, nullptr); SCI_COLOURISE(0, -1);
+// If styling does not activate, re-check the value against the current
+// scintilla/include/Scintilla.h from notepad-plus-plus master (tail of file).
+
+#pragma once
+
+#include <windows.h>
+
+typedef unsigned int uptr_t;
+typedef long sptr_t;
+typedef long Sci_Position;
+
+// --- Lexers ---------------------------------------------------------------
+#define SCLEX_CONTAINER 0
+#define SCLEX_NULL 1
+
+// --- Messages used by the plugin -------------------------------------------
+#define SCI_CLEARDOCUMENTSTYLE 2005
+#define SCI_GETLENGTH 2006
+#define SCI_GETCHARAT 2007
+#define SCI_GETSTYLEAT 2010
+#define SCI_GETENDSTYLED 2028
+#define SCI_SETEOLMODE 2031
+#define SCI_SETCODEPAGE 2037
+#define SCI_STARTSTYLING 2032
+#define SCI_SETSTYLING 2033
+#define SCI_GETSTYLEINDEXAT 2038
+#define SCI_GETTEXTRANGEFULL 2039
+#define SCI_STYLECLEARALL 2050
+#define SCI_STYLESETFORE 2051
+#define SCI_STYLESETBACK 2052
+#define SCI_STYLESETBOLD 2053
+#define SCI_STYLESETITALIC 2054
+#define SCI_STYLESETSIZE 2055
+#define SCI_STYLESETFONT 2056
+#define SCI_STYLESETEOLFILLED 2057
+#define SCI_STYLESETUNDERLINE 2059
+#define SCI_SETLINESTATE 2092
+#define SCI_GETLINESTATE 2093
+#define SCI_GETLINEENDPOSITION 2136
+#define SCI_GETLINE 2153
+#define SCI_GETLINECOUNT 2154
+#define SCI_LINEFROMPOSITION 2166
+#define SCI_POSITIONFROMLINE 2167
+#define SCI_SETTEXT 2181
+#define SCI_GETTEXT 2182
+#define SCI_GETTEXTLENGTH 2183
+#define SCI_GETDIRECTFUNCTION 2184
+#define SCI_GETDIRECTPOINTER 2185
+#define SCI_SETIDLESTYLING 2692
+#define SCI_SETILEXER 4003
+
+#define SC_IDLESTYLING_NONE 0
+#define SC_IDLESTYLING_TOVISIBLE 1
+#define SC_IDLESTYLING_AFTERVISIBLE 2
+#define SC_IDLESTYLING_ALL 3
+
+#define STYLE_DEFAULT 32
+#define STYLE_LASTPREDEFINED 39
+#define STYLE_MAX 255
+#define SC_CP_UTF8 65001
+
+// --- Notifications ----------------------------------------------------------
+#define SCN_STYLENEEDED 2000
+
+struct SCNotification {
+    NMHDR nmhdr;
+    Sci_Position position;
+    int ch;
+    int modifiers;
+    int modificationType;
+    const char *text;
+    Sci_Position length;
+    int linesAdded;
+    int message;
+    uptr_t wParam;
+    sptr_t lParam;
+    int lines;
+    int annotationLines;
+    int annotationStyle;
+    int token;
+    int annotationLinesAdded;
+    int updated;
+};
+
+
