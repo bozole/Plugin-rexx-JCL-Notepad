@@ -30,8 +30,9 @@ Redémarrez Notepad++ (ou rouvrez les fichiers) : les extensions reconnues sont
 colorées automatiquement ; sinon, sélectionnez le langage dans le menu
 `Langage` en bas de la liste.
 
-**Si l'import échoue** (le format UDL a évolué selon les versions de
-Notepad++) : ouvrez `Langage → Définir…`, recréez/ajustez les listes de mots à
+Le format des XML suit celui des UDL officiels du dépôt
+`notepad-plus-plus/userDefinedLanguages` (références : `JCL_byThomasAglassinger.xml`,
+`REXX_TSOE_byMadan.xml`). **Si l'import échoue** malgré tout : ouvrez `Langage → Définir…`, recréez/ajustez les listes de mots à
 la main ; les listes de ce dépôt servent alors de référence. Les couleurs sont
 modifiables dans le même dialogue (onglets « Mots-clés », « Commentaires », etc.).
 
