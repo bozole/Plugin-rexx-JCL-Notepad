@@ -90,6 +90,19 @@ cmake -S . -B build -G "MinGW Makefiles"
 cmake --build build
 ```
 
+**w64devkit (le plus simple, pas d'installation) :**
+
+1. Double-cliquer sur `w64devkit-x64-2.11.0.7z.exe` : c'est une archive auto-extractible. Choisir une destination simple, par exemple `C:\w64devkit`.
+2. Lancer `C:\w64devkit\w64devkit.exe` : une invite de commandes (sh) s'ouvre, avec le compilateur déjà configuré.
+3. Se placer dans le dossier du dépôt (adapter le chemin), puis compiler :
+
+```sh
+cd /c/Users/votre-nom/Documents/Plugin-rexx-JCL-Notepad/plugin
+sh build-mingw.sh
+```
+
+Dans le shell w64devkit, `C:\...` s'écrit `/c/...`. Le fichier `JclRexxIspf.dll` est créé dans `plugin\`.
+
 La DLL résultante (`JclRexxIspf.dll`) s'installe dans :
 
 ```
@@ -153,6 +166,7 @@ plugin/src/npp_min.h             interface plugin Notepad++ (sous-ensemble véri
 plugin/src/JclRexxLexer.h/.cpp   machines à états JCL et REXX
 plugin/src/JclRexxPlugin.cpp     point d'entrée DLL, menu, notifications
 plugin/CMakeLists.txt            build MSVC / mingw-w64
+plugin/build-mingw.sh            build en une commande avec w64devkit (sh build-mingw.sh)
 samples/SAMPLE.jcl               jeu d'essai JCL (instream, continuations, IF/ELSE)
 samples/SAMPLE.rexx              jeu d'essai REXX (commentaires imbriqués, ISPF, labels)
 ```
