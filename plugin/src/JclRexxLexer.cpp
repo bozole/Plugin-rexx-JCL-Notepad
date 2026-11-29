@@ -419,8 +419,12 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     (void)mode;
     S(hSci, SCI_SETCODEPAGE, SC_CP_UTF8);
     S(hSci, SCI_SETIDLESTYLING, SC_IDLESTYLING_ALL);
+    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET, C_DEFAULT);
+    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, 0x202020);
     S(hSci, SCI_STYLESETFORE, STYLE_DEFAULT, C_DEFAULT);
     S(hSci, SCI_STYLESETBACK, STYLE_DEFAULT, C_BG);
+    int size = static_cast<int>(S(hSci, SCI_STYLEGETSIZE, STYLE_DEFAULT));
+    if (size > 0 && size < 12) S(hSci, SCI_STYLESETSIZE, STYLE_DEFAULT, 12);
     S(hSci, SCI_STYLECLEARALL);
     DefineStyle(hSci, S_COMMENT, C_COMMENT, false, true);
     DefineStyle(hSci, S_KEYWORD, C_KEYWORD, true, false);

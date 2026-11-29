@@ -183,10 +183,18 @@ extern "C" __declspec(dllexport) void beNotified(SCNotification *scn) {
     if (scn->nmhdr.code == SCN_UPDATEUI) {
         HWND h = scn->nmhdr.hwndFrom;
         int idx = SciIndex(h);
-        if (idx >= 0 && g_reapplyUI[idx]) {
-            g_reapplyUI[idx] = false;
+        if (idx >= 0) {
             LangMode m = g_hwndMode[idx];
-            if (m != LANG_NONE) SetStyle(h, m);
+            if (m != LANG_NONE) {
+                if (g_reapplyUI[idx]) {
+                    g_reapplyUI[idx] = false;
+                    SetStyle(h, m);
+                } else {
+                    Sci_Position endStyled = static_cast<Sci_Position>(::SendMessage(h, SCI_GETENDSTYLED, 0, 0));
+                    Sci_Position len = static_cast<Sci_Position>(::SendMessage(h, SCI_GETLENGTH, 0, 0));
+                    if (endStyled < len) JclRexx::StyleRange(h, endStyled, len, m);
+                }
+            }
         }
         return;
     }
