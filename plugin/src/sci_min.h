@@ -43,6 +43,7 @@ typedef intptr_t Sci_Position;
 #define SCI_STYLESETITALIC 2054
 #define SCI_STYLESETSIZE 2055
 #define SCI_STYLEGETSIZE 2485
+#define SCI_SETCARETWIDTH 2188
 #define SCI_STYLESETFONT 2056
 #define SCI_STYLESETEOLFILLED 2057
 #define SCI_STYLESETUNDERLINE 2059
@@ -78,7 +79,12 @@ typedef intptr_t Sci_Position;
 
 // --- Notifications ----------------------------------------------------------
 #define SCN_STYLENEEDED 2000
+#define SCN_CHARADDED 2001
 #define SCN_UPDATEUI 2007
+#define SCN_MODIFIED 2008
+
+#define SC_MOD_INSERTTEXT 0x1
+#define SC_MOD_DELETETEXT 0x2
 
 struct SCNotification {
     NMHDR nmhdr;

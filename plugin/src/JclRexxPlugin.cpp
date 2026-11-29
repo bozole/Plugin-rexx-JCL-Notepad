@@ -169,6 +169,23 @@ extern "C" __declspec(dllexport) FuncItem *getFuncsArray(int *nb) {
 
 extern "C" __declspec(dllexport) void beNotified(SCNotification *scn) {
     if (!scn) return;
+    if (scn->nmhdr.code == SCN_MODIFIED) {
+        if (scn->modificationType & (SC_MOD_INSERTTEXT | SC_MOD_DELETETEXT)) {
+            HWND h = scn->nmhdr.hwndFrom;
+            int idx = SciIndex(h);
+            if (idx >= 0 && g_hwndMode[idx] != LANG_NONE && !g_reapplyUI[idx]) {
+                Sci_Position pos = scn->position >= 0 ? scn->position : 0;
+                Sci_Position line = static_cast<Sci_Position>(
+                    ::SendMessage(h, SCI_LINEFROMPOSITION, static_cast<WPARAM>(pos), 0));
+                if (line > 0) --line;
+                Sci_Position start = static_cast<Sci_Position>(
+                    ::SendMessage(h, SCI_POSITIONFROMLINE, static_cast<WPARAM>(line), 0));
+                Sci_Position len = static_cast<Sci_Position>(::SendMessage(h, SCI_GETLENGTH, 0, 0));
+                JclRexx::StyleRange(h, start, len, g_hwndMode[idx]);
+            }
+        }
+        return;
+    }
     if (scn->nmhdr.code == SCN_STYLENEEDED) {
         HWND h = scn->nmhdr.hwndFrom;
         int idx = SciIndex(h);
