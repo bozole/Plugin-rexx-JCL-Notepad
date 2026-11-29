@@ -14,10 +14,11 @@
 #pragma once
 
 #include <windows.h>
+#include <cstdint>
 
-typedef unsigned int uptr_t;
-typedef long sptr_t;
-typedef long Sci_Position;
+typedef uintptr_t uptr_t;
+typedef intptr_t sptr_t;
+typedef intptr_t Sci_Position;
 
 // --- Lexers ---------------------------------------------------------------
 #define SCLEX_CONTAINER 0
