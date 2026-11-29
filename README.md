@@ -141,6 +141,44 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
 
 ---
 
+## 2bis. Version 2 : environnement mainframe 3270 (fond noir, ISPF HILITE, auto-complétion)
+
+### UDL v2 et palette du plugin
+
+- `udl/JCL-ISPF-v2.xml` / `udl/REXX-ISPF-v2.xml` : mêmes définitions que v1,
+  couleurs ISPF HILITE sur **fond noir** : texte blanc, commentaires vert,
+  mots-clés turquoise, chaînes et nombres jaune, variables `&` et labels rose,
+  données instream gris.
+- Le **plugin v2.0** applique la même palette (voir « À propos » : « Version du
+  plugin : 2.0 (palette ISPF 3270) »).
+- Les v1 restent disponibles (fond blanc) ; si vous passez en v2, **supprimez
+  les entrées v1** dans Langue → Définir… pour éviter deux définitions sur les
+  mêmes extensions.
+
+### Aspect 3270 complet (recommandé)
+
+1. Installez la police libre [3270font](https://github.com/rbanffy/3270font)
+   (fichier `3270 Nerd Font`/`3270-Regular.ttf` : clic droit → Installer).
+2. Réglages → Style Configurator → **Global Styles → Global override** :
+   couleur de fond `000000`, couleur de police `C0C0C0`, police `3270`, taille 12.
+3. Réglages → Style Configurator → **Global Styles → Current line background** :
+   fond sombre (ex. `1C1C1C`) pour rester lisible.
+4. Préférences → Gestion des couleurs/Assombrissement : activez le **Dark Mode**
+   de Notepad++ pour les menus (facultatif).
+
+### Auto-complétion
+
+Fichiers fournis dans `autoCompletion/` (REXX : 45 instructions + 67 fonctions
+avec signatures ; JCL : instructions, paramètres, statuts DISP, utilitaires,
+DDnames). Installation :
+
+- portable : `<dossier npp>\autoCompletion\`
+- installé : `C:\Program Files\Notepad++\autoCompletion\`
+
+Copier les 4 XML, redémarrer, puis Préférences → Sauvegarde/Auto-complétion →
+cocher « Activer l'auto-complétion sur chaque entrée » (2 = 2 caractères
+recommandé). Les noms `language="..."` correspondent aux noms des UDL v1 et v2.
+
 ## 3. Points de vigilance
 
 - **`SCI_SETILEXER = 4003`** (Scintilla 5) : valeur issue de l'en-tête généré
@@ -164,8 +202,12 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
 ## 4. Contenu du dépôt
 
 ```
-udl/JCL-ISPF.xml                 UDL JCL (extensions jcl jcls proc)
-udl/REXX-ISPF.xml                UDL REXX (extensions rexx rex exec)
+udl/JCL-ISPF.xml                 UDL JCL v1, fond blanc (extensions jcl jcls proc)
+udl/JCL-ISPF-v2.xml              UDL JCL v2, fond noir ISPF 3270
+udl/REXX-ISPF.xml                UDL REXX v1, fond blanc (extensions rexx rex exec)
+udl/REXX-ISPF-v2.xml             UDL REXX v2, fond noir ISPF 3270
+autoCompletion/*.xml             auto-complétion REXX/JCL (UDL v1 et v2)
+
 plugin/src/sci_min.h             constantes Scintilla 5 vérifiées (sous-ensemble)
 plugin/src/npp_min.h             interface plugin Notepad++ (sous-ensemble vérifié)
 plugin/src/JclRexxLexer.h/.cpp   machines à états JCL et REXX

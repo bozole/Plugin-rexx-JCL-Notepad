@@ -131,7 +131,7 @@ static void CmdDiagnostic() {
                        L"\n\nMode détecté : " + modeStr + why +
                        L"\n\nExtensions reconnues :\n  JCL  : .jcl .jcls .proc\n  REXX : .rexx .rex .exec\n\n"
                        L"Si le mode est correct mais que rien ne se colore, la DLL installée est "
-                       L"probablement une ancienne version (voir À propos : v1.2 attendu).";
+                       L"probablement une ancienne version (voir À propos : v2.0 attendu).";
     ::MessageBoxW(g_npp._nppHandle, msg.c_str(),
                   L"JCL/REXX ISPF — Diagnostic", MB_OK | MB_ICONINFORMATION);
 }
@@ -140,7 +140,7 @@ static void CmdAbout() {
     ::MessageBoxW(g_npp._nppHandle,
                   L"Coloration syntaxique JCL / REXX type ISPF (z/OS TSO)\n"
                   L"Lexer conteneur Scintilla — compatible Notepad++ 8.4+ (Scintilla 5)\n"
-                  L"Version du plugin : 1.2\n\n"
+                  L"Version du plugin : 2.0 (palette ISPF 3270)\n\n"
                   L"Menu : Coloration JCL, Coloration REXX, Réappliquer, Désactiver, Diagnostic.",
                   L"JCL/REXX ISPF — À propos", MB_OK | MB_ICONINFORMATION);
 }

@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<NotepadPlus>
+    <AutoComplete language="REXX (ISPF v2)">
+        <Environment ignoreCase="yes" startFunc="(" stopFunc=")" paramSeparators=", " />
+        <KeyWord name="ADDRESS" func="no" />
+        <KeyWord name="ARG" func="no" />
+        <KeyWord name="BY" func="no" />
+        <KeyWord name="CALL" func="no" />
+        <KeyWord name="DO" func="no" />
+        <KeyWord name="DROP" func="no" />
+        <KeyWord name="ELSE" func="no" />
+        <KeyWord name="END" func="no" />
+        <KeyWord name="EXIT" func="no" />
+        <KeyWord name="EXPOSE" func="no" />
+        <KeyWord name="FOR" func="no" />
+        <KeyWord name="FORM" func="no" />
+        <KeyWord name="FOREVER" func="no" />
+        <KeyWord name="FUZZ" func="no" />
+        <KeyWord name="IF" func="no" />
+        <KeyWord name="INTERPRET" func="no" />
+        <KeyWord name="ITERATE" func="no" />
+        <KeyWord name="LEAVE" func="no" />
+        <KeyWord name="NUMERIC" func="no" />
+        <KeyWord name="OFF" func="no" />
+        <KeyWord name="ON" func="no" />
+        <KeyWord name="OPTIONS" func="no" />
+        <KeyWord name="OTHERWISE" func="no" />
+        <KeyWord name="PARSE" func="no" />
+        <KeyWord name="PROCEDURE" func="no" />
+        <KeyWord name="PULL" func="no" />
+        <KeyWord name="PUSH" func="no" />
+        <KeyWord name="QUEUE" func="no" />
+        <KeyWord name="RETURN" func="no" />
+        <KeyWord name="SAY" func="no" />
+        <KeyWord name="SCIENTIFIC" func="no" />
+        <KeyWord name="SELECT" func="no" />
+        <KeyWord name="SIGNAL" func="no" />
+        <KeyWord name="THEN" func="no" />
+        <KeyWord name="TO" func="no" />
+        <KeyWord name="TRACE" func="no" />
+        <KeyWord name="UNTIL" func="no" />
+        <KeyWord name="UPPER" func="no" />
+        <KeyWord name="VAR" func="no" />
+        <KeyWord name="VALUE" func="no" />
+        <KeyWord name="WHEN" func="no" />
+        <KeyWord name="WHILE" func="no" />
+        <KeyWord name="WITH" func="no" />
+        <KeyWord name="ABBREV" func="yes">
+            <Overload retVal="" descr="ABBREV(info,info2[,longueur]) — abréviation ?" />
+        </KeyWord>
+        <KeyWord name="ABS" func="yes">
+            <Overload retVal="" descr="ABS(nombre) — valeur absolue" />
+        </KeyWord>
+        <KeyWord name="B2X" func="yes">
+            <Overload retVal="" descr="B2X(binaire) — binaire vers hexa" />
+        </KeyWord>
+        <KeyWord name="BITAND" func="yes">
+            <Overload retVal="" descr="BITAND(ch1[,ch2[,bourrage]]) — ET logique" />
+        </KeyWord>
+        <KeyWord name="BITOR" func="yes">
+            <Overload retVal="" descr="BITOR(ch1[,ch2[,bourrage]]) — OU logique" />
+        </KeyWord>
+        <KeyWord name="BITXOR" func="yes">
+            <Overload retVal="" descr="BITXOR(ch1[,ch2[,bourrage]]) — OU-exclusif" />
+        </KeyWord>
+        <KeyWord name="C2B" func="yes">
+            <Overload retVal="" descr="C2X(caractère) — caractère vers binaire" />
+        </KeyWord>
+        <KeyWord name="C2D" func="yes">
+            <Overload retVal="" descr="C2D(chaîne[,longueur]) — caractère vers décimal" />
+        </KeyWord>
+        <KeyWord name="C2X" func="yes">
+            <Overload retVal="" descr="C2X(chaîne) — caractère vers hexa" />
+        </KeyWord>
+        <KeyWord name="CENTRE" func="yes">
+            <Overload retVal="" descr="CENTRE(ch,longueur[,bourrage]) — centrer" />
+        </KeyWord>
+        <KeyWord name="CENTER" func="yes">
+            <Overload retVal="" descr="CENTER(ch,longueur[,bourrage]) — centrer" />
+        </KeyWord>
+        <KeyWord name="CHARIN" func="yes">
+            <Overload retVal="" descr="CHARIN([nom][,début][,nombre]) — lecture binaire" />
+        </KeyWord>
+        <KeyWord name="CHAROUT" func="yes">
+            <Overload retVal="" descr="CHAROUT([nom][,début][,ch]) — écriture binaire" />
+        </KeyWord>
+        <KeyWord name="CHARS" func="yes">
+            <Overload retVal="" descr="CHARS([nom]) — caractères restants" />
+        </KeyWord>
+        <KeyWord name="COMPARE" func="yes">
+            <Overload retVal="" descr="COMPARE(ch1,ch2[,bourrage]) — comparaison" />
+        </KeyWord>
+        <KeyWord name="COPIES" func="yes">
+            <Overload retVal="" descr="COPIES(ch,n) — n copies" />
+        </KeyWord>
+        <KeyWord name="COUNTSTR" func="yes">
+            <Overload retVal="" descr="COUNTSTR(ch1,ch2) — nb d'occurrences" />
+        </KeyWord>
+        <KeyWord name="D2C" func="yes">
+            <Overload retVal="" descr="D2C(décimal[,longueur]) — décimal vers caractère" />
+        </KeyWord>
+        <KeyWord name="D2X" func="yes">
+            <Overload retVal="" descr="D2X(décimal[,longueur]) — décimal vers hexa" />
+        </KeyWord>
+        <KeyWord name="DATATYPE" func="yes">
+            <Overload retVal="" descr="DATATYPE(ch[,type]) — type de donnée" />
+        </KeyWord>
+        <KeyWord name="DATE" func="yes">
+            <Overload retVal="" descr="DATE([forme][,entrée][,forme_entrée]) — date système" />
+        </KeyWord>
+        <KeyWord name="DELSTR" func="yes">
+            <Overload retVal="" descr="DELSTR(ch,début[,longueur]) — suppression" />
+        </KeyWord>
+        <KeyWord name="DELWORD" func="yes">
+            <Overload retVal="" descr="DELWORD(ch,début[,nombre]) — suppression de mots" />
+        </KeyWord>
+        <KeyWord name="FORMAT" func="yes">
+            <Overload retVal="" descr="FORMAT(avant[,après][,exposant]) — formatage" />
+        </KeyWord>
+        <KeyWord name="INSERT" func="yes">
+            <Overload retVal="" descr="INSER(Insérer) — INSERT(nouveau,ch[,début][,longueur][,bourrage])" />
+        </KeyWord>
+        <KeyWord name="LASTPOS" func="yes">
+            <Overload retVal="" descr="LASTPOS(aiguille,botte[,début]) — dernière position" />
+        </KeyWord>
+        <KeyWord name="LEFT" func="yes">
+            <Overload retVal="" descr="LEFT(ch,longueur[,bourrage]) — partie gauche" />
+        </KeyWord>
+        <KeyWord name="LENGTH" func="yes">
+            <Overload retVal="" descr="LENGTH(ch) — longueur" />
+        </KeyWord>
+        <KeyWord name="LINES" func="yes">
+            <Overload retVal="" descr="LINES([nom]) — lignes restantes" />
+        </KeyWord>
+        <KeyWord name="LISTDSI" func="yes">
+            <Overload retVal="" descr="LISTDSI(dataset) — attributs dataset (SYSDSNAME...)" />
+        </KeyWord>
+        <KeyWord name="MAX" func="yes">
+            <Overload retVal="" descr="MAX(n1,n2[,...]) — maximum" />
+        </KeyWord>
+        <KeyWord name="MIN" func="yes">
+            <Overload retVal="" descr="MIN(n1,n2[,...]) — minimum" />
+        </KeyWord>
+        <KeyWord name="MSG" func="yes">
+            <Overload retVal="" descr="MSG(texte) — émet un message TSO (ISPF)" />
+        </KeyWord>
+        <KeyWord name="OUTTRAP" func="yes">
+            <Overload retVal="" descr="OUTTRAP(variable[,max][,option]) — capture sortie TSO" />
+        </KeyWord>
+        <KeyWord name="OVERLAY" func="yes">
+            <Overload retVal="" descr="OVERLAY(nouveau,ch[,début][,longueur][,bourrage]) — recouvrement" />
+        </KeyWord>
+        <KeyWord name="POS" func="yes">
+            <Overload retVal="" descr="POS(aiguille,botte[,début]) — position" />
+        </KeyWord>
+        <KeyWord name="QUEUED" func="yes">
+            <Overload retVal="" descr="QUEUED() — profondeur de la pile" />
+        </KeyWord>
+        <KeyWord name="RANDOM" func="yes">
+            <Overload retVal="" descr="RANDOM([min][,max][,germe]) — aléatoire" />
+        </KeyWord>
+        <KeyWord name="REVERSE" func="yes">
+            <Overload retVal="" descr="REVERSE(ch) — inverser" />
+        </KeyWord>
+        <KeyWord name="RIGHT" func="yes">
+            <Overload retVal="" descr="RIGHT(ch,longueur[,bourrage]) — partie droite" />
+        </KeyWord>
+        <KeyWord name="SIGN" func="yes">
+            <Overload retVal="" descr="SIGN(nombre) — signe" />
+        </KeyWord>
+        <KeyWord name="SOURCELINE" func="yes">
+            <Overload retVal="" descr="SOURCELINE([n]) — ligne du source" />
+        </KeyWord>
+        <KeyWord name="SPACE" func="yes">
+            <Overload retVal="" descr="SPACE(ch[,n][,bourrage]) — espacement" />
+        </KeyWord>
+        <KeyWord name="STORAGE" func="yes">
+            <Overload retVal="" descr="STORAGE() — taille mémoire" />
+        </KeyWord>
+        <KeyWord name="STREAM" func="yes">
+            <Overload retVal="" descr="STREAM(nom[,action][,commande]) — flux E/S" />
+        </KeyWord>
+        <KeyWord name="STRIP" func="yes">
+            <Overload retVal="" descr="STRIP(ch[[,option][,caractère]]) — supprimer blancs" />
+        </KeyWord>
+        <KeyWord name="SUBSTR" func="yes">
+            <Overload retVal="" descr="SUBSTR(ch,début[,longueur][,bourrage]) — sous-chaîne" />
+        </KeyWord>
+        <KeyWord name="SUBWORD" func="yes">
+            <Overload retVal="" descr="SUBWORD(ch,début[,nombre]) — sous-mots" />
+        </KeyWord>
+        <KeyWord name="SYMBOL" func="yes">
+            <Overload retVal="" descr="SYMBOL(nom) — état d'une variable" />
+        </KeyWord>
+        <KeyWord name="TIME" func="yes">
+            <Overload retVal="" descr="TIME([forme][,entrée][,forme_entrée]) — heure système" />
+        </KeyWord>
+        <KeyWord name="TRANSLATE" func="yes">
+            <Overload retVal="" descr="TRANSLATE(ch[,table_sortie][,table_entrée]) — translittération" />
+        </KeyWord>
+        <KeyWord name="TRUNC" func="yes">
+            <Overload retVal="" descr="TRUNC(nombre[,décimales]) — troncature" />
+        </KeyWord>
+        <KeyWord name="USERID" func="yes">
+            <Overload retVal="" descr="USERID() — identifiant TSO" />
+        </KeyWord>
+        <KeyWord name="VALUE" func="yes">
+            <Overload retVal="" descr="VALUE(nom[,nouvelle_valeur][,sélecteur]) — indirection" />
+        </KeyWord>
+        <KeyWord name="VERIFY" func="yes">
+            <Overload retVal="" descr="VERIFY(ch,caractères[[,correspondance][,début]]) — vérification" />
+        </KeyWord>
+        <KeyWord name="WORD" func="yes">
+            <Overload retVal="" descr="WORD(ch,n) — n-ième mot" />
+        </KeyWord>
+        <KeyWord name="WORDINDEX" func="yes">
+            <Overload retVal="" descr="WORDINDEX(ch,n) — position du n-ième mot" />
+        </KeyWord>
+        <KeyWord name="WORDLENGTH" func="yes">
+            <Overload retVal="" descr="WORDLENGTH(ch,n) — longueur du n-ième mot" />
+        </KeyWord>
+        <KeyWord name="WORDPOS" func="yes">
+            <Overload retVal="" descr="WORDPOS(aiguille,botte[,début]) — position d'un mot" />
+        </KeyWord>
+        <KeyWord name="WORDS" func="yes">
+            <Overload retVal="" descr="WORDS(ch) — nombre de mots" />
+        </KeyWord>
+        <KeyWord name="XRANGE" func="yes">
+            <Overload retVal="" descr="XRANGE([début][,fin]) — plage de caractères" />
+        </KeyWord>
+        <KeyWord name="X2B" func="yes">
+            <Overload retVal="" descr="X2B(hexa) — hexa vers binaire" />
+        </KeyWord>
+        <KeyWord name="X2C" func="yes">
+            <Overload retVal="" descr="X2C(hexa) — hexa vers caractère" />
+        </KeyWord>
+        <KeyWord name="X2D" func="yes">
+            <Overload retVal="" descr="X2D(hexa[,longueur]) — hexa vers décimal" />
+        </KeyWord>
+        <KeyWord name="VDEFINE" func="no" />
+        <KeyWord name="VDELETE" func="no" />
+        <KeyWord name="VGET" func="no" />
+        <KeyWord name="VPUT" func="no" />
+        <KeyWord name="VRESET" func="no" />
+        <KeyWord name="TBOPEN" func="no" />
+        <KeyWord name="TBCLOSE" func="no" />
+        <KeyWord name="TBCREATE" func="no" />
+        <KeyWord name="TBADD" func="no" />
+        <KeyWord name="TBGET" func="no" />
+        <KeyWord name="TBPUT" func="no" />
+        <KeyWord name="TBDELETE" func="no" />
+        <KeyWord name="TBSKIP" func="no" />
+        <KeyWord name="TBTOP" func="no" />
+        <KeyWord name="TBBOTTOM" func="no" />
+        <KeyWord name="TBQUERY" func="no" />
+        <KeyWord name="TBSARG" func="no" />
+        <KeyWord name="TBSCAN" func="no" />
+        <KeyWord name="TBVCLEAR" func="no" />
+        <KeyWord name="TBMOD" func="no" />
+        <KeyWord name="TBERASE" func="no" />
+        <KeyWord name="TBSORT" func="no" />
+        <KeyWord name="CONTROL" func="no" />
+        <KeyWord name="DISPLAY" func="no" />
+        <KeyWord name="SETMSG" func="no" />
+        <KeyWord name="LMINIT" func="no" />
+        <KeyWord name="LMINIT" func="no" />
+        <KeyWord name="LMCLOSE" func="no" />
+        <KeyWord name="LMFREE" func="no" />
+        <KeyWord name="LMMCOPY" func="no" />
+        <KeyWord name="LMMADD" func="no" />
+        <KeyWord name="LMMDEL" func="no" />
+        <KeyWord name="LMGET" func="no" />
+        <KeyWord name="LMPUT" func="no" />
+        <KeyWord name="LMREP" func="no" />
+        <KeyWord name="FTOPEN" func="no" />
+        <KeyWord name="FTINCL" func="no" />
+        <KeyWord name="FTCLOSE" func="no" />
+        <KeyWord name="FTTERM" func="no" />
+        <KeyWord name="EDIT" func="no" />
+        <KeyWord name="TSO" func="no" />
+        <KeyWord name="ISPEXEC" func="no" />
+        <KeyWord name="ISREDIT" func="no" />
+        <KeyWord name="CMS" func="no" />
+        <KeyWord name="XEDIT" func="no" />
+        <KeyWord name="MVS" func="no" />
+        <KeyWord name="LINK" func="no" />
+        <KeyWord name="LINKMVS" func="no" />
+        <KeyWord name="CPIC" func="no" />
+        <KeyWord name="CMD" func="no" />
+        <KeyWord name="RC" func="no" />
+        <KeyWord name="RESULT" func="no" />
+        <KeyWord name="SIGL" func="no" />
+        <KeyWord name="SYSDATE" func="no" />
+        <KeyWord name="SYSTIME" func="no" />
+        <KeyWord name="SYSUID" func="no" />
+        <KeyWord name="SYSENV" func="no" />
+        <KeyWord name="SYSVA" func="no" />
+        <KeyWord name="SYSCALL" func="no" />
+        <KeyWord name="SYSOUTLINE" func="no" />
+    </AutoComplete>
+</NotepadPlus>

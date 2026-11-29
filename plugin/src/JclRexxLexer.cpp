@@ -26,17 +26,19 @@ constexpr int S_BUILTIN  = 49;
 constexpr int JCL_INSTREAM = 1;
 constexpr int JCL_OPENSTR  = 2;
 
-constexpr COLORREF C_DEFAULT  = 0x000000;
-constexpr COLORREF C_COMMENT  = 0x008000;
-constexpr COLORREF C_KEYWORD  = 0x800000;
-constexpr COLORREF C_OPERAND  = 0x000000;
-constexpr COLORREF C_STRING   = 0x008080;
-constexpr COLORREF C_NUMBER   = 0x808000;
-constexpr COLORREF C_INSTREAM = 0x808080;
-constexpr COLORREF C_SYMBOLIC = 0x000080;
-constexpr COLORREF C_LABEL    = 0x000080;
-constexpr COLORREF C_BUILTIN  = 0x800080;
-constexpr COLORREF C_BG       = 0xFFFFFF;
+// Palette ISPF HILITE sur fond noir (terminal 3270).
+// COLORREF = 0x00BBGGRR.
+constexpr COLORREF C_BG       = 0x000000; // noir 3270
+constexpr COLORREF C_DEFAULT  = 0xC0C0C0; // blanc ISPF
+constexpr COLORREF C_COMMENT  = 0x00C000; // vert
+constexpr COLORREF C_KEYWORD  = 0xC0C000; // turquoise
+constexpr COLORREF C_OPERAND  = 0xC0C0C0; // blanc
+constexpr COLORREF C_STRING   = 0x0000C0; // jaune
+constexpr COLORREF C_NUMBER   = 0x0000C0; // jaune (constantes)
+constexpr COLORREF C_INSTREAM = 0x808080; // gris (données instream)
+constexpr COLORREF C_SYMBOLIC = 0xC000FF; // rose
+constexpr COLORREF C_LABEL    = 0xC000FF; // rose
+constexpr COLORREF C_BUILTIN  = 0xC0C000; // turquoise (non gras)
 
 inline LRESULT S(HWND h, UINT m, WPARAM w = 0, LPARAM l = 0) {
     return ::SendMessage(h, m, w, l);
