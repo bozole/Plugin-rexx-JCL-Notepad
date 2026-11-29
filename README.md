@@ -149,8 +149,16 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   couleurs ISPF HILITE sur **fond noir** : texte blanc, commentaires vert,
   mots-clés turquoise, chaînes et nombres jaune, variables `&` et labels rose,
   données instream gris.
-- Le **plugin v2.0** applique la même palette (voir « À propos » : « Version du
-  plugin : 2.0 (palette ISPF 3270) »).
+- Le **plugin v2.1** applique la même palette (voir « À propos » : « Version du
+  plugin : 2.1 (palette ISPF 3270) »).
+- **Coloration en temps réel** : le plugin recolore à chaque frappe/collage/
+  suppression via `SCN_MODIFIED` (plus de délai jusqu'à l'appui sur Entrée).
+- **Chaîne non refermée** : en REXX, un guillemet laissé ouvert maintient la
+  couleur « chaîne » sur toutes les lignes suivantes jusqu'au délimiteur
+  refermant — c'est le signal visuel d'erreur de syntaxe ; dès que la chaîne est
+  fermée, la coloration normale reprend.
+- **Curseur** : blanc, largeur 2 px, réappliqué à chaque mise à jour de
+  l'éditeur ; la ligne courante garde le fond noir (identique au reste).
 - Les v1 restent disponibles (fond blanc) ; si vous passez en v2, **supprimez
   les entrées v1** dans Langue → Définir… pour éviter deux définitions sur les
   mêmes extensions.
@@ -162,7 +170,8 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
 2. Réglages → Style Configurator → **Global Styles → Global override** :
    couleur de fond `000000`, couleur de police `C0C0C0`, police `3270`, taille 12.
 3. Réglages → Style Configurator → **Global Styles → Current line background** :
-   fond sombre (ex. `1C1C1C`) pour rester lisible.
+   fond `000000` (noir, comme souhaité en v2) — le plugin force de toute façon
+   cette couleur quand il est actif.
 4. Préférences → Gestion des couleurs/Assombrissement : activez le **Dark Mode**
    de Notepad++ pour les menus (facultatif).
 

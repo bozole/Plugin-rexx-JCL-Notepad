@@ -26,6 +26,14 @@ constexpr int S_BUILTIN  = 49;
 constexpr int JCL_INSTREAM = 1;
 constexpr int JCL_OPENSTR  = 2;
 
+// État REXX : bits 0-7 = profondeur de commentaires /* ... */ imbriqués,
+// bit 8 = chaîne ouverte (guillemet non refermé : la couleur « chaîne » se
+// poursuit sur les lignes suivantes jusqu'au délimiteur refermant, comme un
+// signal d'erreur de syntaxe), bit 9 = délimiteur " (sinon ').
+constexpr int REXX_DEPTH_MASK = 0xFF;
+constexpr int REXX_OPENSTR    = 0x100;
+constexpr int REXX_DQUOTE     = 0x200;
+
 // Palette ISPF HILITE sur fond noir (terminal 3270).
 // COLORREF = 0x00BBGGRR.
 constexpr COLORREF C_BG       = 0x000000; // noir 3270
@@ -327,13 +335,33 @@ void StyleRexxLine(const Styler &st, const std::string &t, int &depth) {
     const Sci_Position n = static_cast<Sci_Position>(t.size());
     Sci_Position i = 0;
     bool prevAddress = false;
+    int nest = depth & REXX_DEPTH_MASK;
+    bool strOpen = (depth & REXX_OPENSTR) != 0;
+    char qc = (depth & REXX_DQUOTE) ? '"' : '\'';
+
+    if (strOpen) {
+        Sci_Position j = i;
+        bool closed = false;
+        while (j < n) {
+            if (t[j] == qc) {
+                if (j + 1 < n && t[j + 1] == qc) { j += 2; continue; }
+                ++j;
+                closed = true;
+                break;
+            }
+            ++j;
+        }
+        st.Run(i, j - i, S_STRING);
+        i = j;
+        strOpen = !closed;
+    }
 
     while (i < n) {
-        if (depth > 0) {
+        if (nest > 0) {
             Sci_Position j = i;
-            while (j < n && depth > 0) {
-                if (t[j] == '/' && j + 1 < n && t[j + 1] == '*') { ++depth; j += 2; continue; }
-                if (t[j] == '*' && j + 1 < n && t[j + 1] == '/') { --depth; j += 2; continue; }
+            while (j < n && nest > 0) {
+                if (t[j] == '/' && j + 1 < n && t[j + 1] == '*') { ++nest; j += 2; continue; }
+                if (t[j] == '*' && j + 1 < n && t[j + 1] == '/') { --nest; j += 2; continue; }
                 ++j;
             }
             st.Run(i, j - i, S_COMMENT);
@@ -352,21 +380,25 @@ void StyleRexxLine(const Styler &st, const std::string &t, int &depth) {
             }
             st.Run(i, j - i, S_COMMENT);
             i = j;
-            depth = d;
+            nest = d;
             continue;
         }
         if (c == '\'' || c == '"') {
+            qc = c;
             Sci_Position j = i + 1;
+            bool closed = false;
             while (j < n) {
                 if (t[j] == c) {
                     if (j + 1 < n && t[j + 1] == c) { j += 2; continue; }
                     ++j;
+                    closed = true;
                     break;
                 }
                 ++j;
             }
             st.Run(i, j - i, S_STRING);
             i = j;
+            strOpen = !closed;
             continue;
         }
         if (IsDigit(c)) {
@@ -402,6 +434,7 @@ void StyleRexxLine(const Styler &st, const std::string &t, int &depth) {
         st.Run(i, 1, S_DEFAULT);
         ++i;
     }
+    depth = nest | (strOpen ? REXX_OPENSTR : 0) | ((strOpen && qc == '"') ? REXX_DQUOTE : 0);
 }
 
 void DefineStyle(HWND h, int sid, COLORREF fore, bool bold, bool italic) {
@@ -415,12 +448,17 @@ void DefineStyle(HWND h, int sid, COLORREF fore, bool bold, bool italic) {
 
 namespace JclRexx {
 
+void ApplyCaret(HWND hSci) {
+    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET, 0xFFFFFF);
+    S(hSci, SCI_SETCARETFORE, 0xFFFFFF);
+    S(hSci, SCI_SETCARETWIDTH, 2);
+}
+
 void ApplyStyles(HWND hSci, LangMode mode) {
     (void)mode;
     S(hSci, SCI_SETCODEPAGE, SC_CP_UTF8);
     S(hSci, SCI_SETIDLESTYLING, SC_IDLESTYLING_ALL);
-    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET, 0xFFFFFF);
-    S(hSci, SCI_SETCARETWIDTH, 2);
+    ApplyCaret(hSci);
     S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, C_BG);
     S(hSci, SCI_STYLESETFORE, STYLE_DEFAULT, C_DEFAULT);
     S(hSci, SCI_STYLESETBACK, STYLE_DEFAULT, C_BG);
