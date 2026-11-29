@@ -71,6 +71,7 @@ typedef long Sci_Position;
 
 // --- Notifications ----------------------------------------------------------
 #define SCN_STYLENEEDED 2000
+#define SCN_UPDATEUI 2007
 
 struct SCNotification {
     NMHDR nmhdr;

@@ -17,6 +17,7 @@
 
 #define NPPN_FIRST 1000
 #define NPPN_READY (NPPN_FIRST + 1)
+#define NPPN_FILESAVED (NPPN_FIRST + 8)
 #define NPPN_BUFFERACTIVATED (NPPN_FIRST + 10)
 
 struct NppData {

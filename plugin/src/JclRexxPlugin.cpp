@@ -16,6 +16,7 @@
 static NppData g_npp{};
 static std::map<uptr_t, LangMode> g_modes;
 static LangMode g_hwndMode[2] = { LANG_NONE, LANG_NONE };
+static bool g_reapplyUI[2] = { false, false };
 
 static const wchar_t *const kJclExt[]  = { L".jcl", L".jcls", L".proc", nullptr };
 static const wchar_t *const kRexxExt[] = { L".rexx", L".rex", L".exec", nullptr };
@@ -90,7 +91,10 @@ static void OnBufferActivated(uptr_t id) {
     if (!h) return;
     int idx = SciIndex(h);
     if (idx >= 0) g_hwndMode[idx] = m;
-    if (m != LANG_NONE) SetStyle(h, m);
+    if (m != LANG_NONE) {
+        SetStyle(h, m);
+        if (idx >= 0) g_reapplyUI[idx] = true;
+    }
 }
 
 static void CmdApplyJcl()  { ApplyToCurrentBuffer(LANG_JCL); }
@@ -115,11 +119,29 @@ static void CmdDisable() {
     ::SendMessage(h, SCI_STYLECLEARALL, 0, 0);
 }
 
+static void CmdDiagnostic() {
+    uptr_t id = CurrentBufferId();
+    std::wstring path = PathOfBuffer(id);
+    LangMode m = ModeFromPath(path);
+    const wchar_t *modeStr = m == LANG_JCL ? L"JCL" : (m == LANG_REXX ? L"REXX" : L"aucun");
+    const wchar_t *why = path.empty() ? L" (chemin vide : fichier non enregistré ?)"
+                                      : (m == LANG_NONE ? L" (extension non reconnue)" : L"");
+    std::wstring msg = L"BufferID : " + std::to_wstring(static_cast<unsigned long long>(id)) +
+                       L"\n\nChemin : " + (path.empty() ? L"(vide)" : path) +
+                       L"\n\nMode détecté : " + modeStr + why +
+                       L"\n\nExtensions reconnues :\n  JCL  : .jcl .jcls .proc\n  REXX : .rexx .rex .exec\n\n"
+                       L"Si le mode est correct mais que rien ne se colore, la DLL installée est "
+                       L"probablement une ancienne version (voir À propos : v1.1 attendu).";
+    ::MessageBoxW(g_npp._nppHandle, msg.c_str(),
+                  L"JCL/REXX ISPF — Diagnostic", MB_OK | MB_ICONINFORMATION);
+}
+
 static void CmdAbout() {
     ::MessageBoxW(g_npp._nppHandle,
                   L"Coloration syntaxique JCL / REXX type ISPF (z/OS TSO)\n"
-                  L"Lexer conteneur Scintilla — compatible Notepad++ 8.4+ (Scintilla 5)\n\n"
-                  L"Menu : Coloration JCL, Coloration REXX, Réappliquer, Désactiver.",
+                  L"Lexer conteneur Scintilla — compatible Notepad++ 8.4+ (Scintilla 5)\n"
+                  L"Version du plugin : 1.1\n\n"
+                  L"Menu : Coloration JCL, Coloration REXX, Réappliquer, Désactiver, Diagnostic.",
                   L"JCL/REXX ISPF — À propos", MB_OK | MB_ICONINFORMATION);
 }
 
@@ -128,6 +150,7 @@ static FuncItem g_funcs[] = {
     { L"Coloration REXX (ISPF)", CmdApplyRexx, 0, false, nullptr },
     { L"Réappliquer",            CmdReapply,   0, false, nullptr },
     { L"Désactiver",             CmdDisable,   0, false, nullptr },
+    { L"Diagnostic",             CmdDiagnostic, 0, false, nullptr },
     { L"À propos",               CmdAbout,     0, false, nullptr },
 };
 
@@ -157,8 +180,30 @@ extern "C" __declspec(dllexport) void beNotified(SCNotification *scn) {
         }
         return;
     }
+    if (scn->nmhdr.code == SCN_UPDATEUI) {
+        HWND h = scn->nmhdr.hwndFrom;
+        int idx = SciIndex(h);
+        if (idx >= 0 && g_reapplyUI[idx]) {
+            g_reapplyUI[idx] = false;
+            LangMode m = g_hwndMode[idx];
+            if (m != LANG_NONE) SetStyle(h, m);
+        }
+        return;
+    }
     if (scn->nmhdr.code == NPPN_BUFFERACTIVATED) {
         OnBufferActivated(static_cast<uptr_t>(scn->nmhdr.idFrom));
+        return;
+    }
+    if (scn->nmhdr.code == NPPN_READY) {
+        OnBufferActivated(CurrentBufferId());
+        return;
+    }
+    if (scn->nmhdr.code == NPPN_FILESAVED) {
+        uptr_t id = static_cast<uptr_t>(scn->nmhdr.idFrom);
+        if (g_modes.find(id) == g_modes.end() && id == CurrentBufferId()) {
+            LangMode m = ModeFromPath(PathOfBuffer(id));
+            if (m != LANG_NONE) ApplyToCurrentBuffer(m);
+        }
     }
 }
 

@@ -118,7 +118,10 @@ C:\Program Files\Notepad++\plugins\JclRexxIspf\JclRexxIspf.dll
 - **Réappliquer** : force une recoloration complète.
 - **Désactiver** : retire la coloration du document courant (pour retrouver le
   lexer habituel, rouvrez le fichier ou changez de langue dans le menu Langage).
-- **À propos**.
+- **Diagnostic** : affiche le chemin du fichier courant et le mode détecté
+  (utile si l'auto-détection semble ne pas fonctionner ; le fichier doit être
+  enregistré pour avoir un chemin).
+- **À propos** (indique la version du plugin, ex. 1.1).
 
 ### Palette (fond blanc, lisible comme le schéma ISPF sur fond noir)
 
