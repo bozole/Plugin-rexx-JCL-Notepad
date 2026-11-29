@@ -147,9 +147,11 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   coloration ne s'active pas, revérifiez la valeur dans
   `scintilla/include/Scintilla.h` du dépôt notepad-plus-plus (fin de fichier)
   et ajustez `plugin/src/sci_min.h`.
-- **NPPM_GETFULLPATHFROMFILEID (NPPMSG+9)** et **NPPM_GETCURRENTBUFFERID
-  (NPPMSG+60)** : valeurs standard de `Notepad_plus_msgs.h`, à revérifier si
-  l'auto-détection par extension ne se déclenche pas.
+- **NPPM_GETFULLPATHFROMBUFFERID (NPPMSG+58)** et **NPPM_GETCURRENTBUFFERID
+  (NPPMSG+60)** : valeurs vérifiées contre `Notepad_plus_msgs.h` (master).
+  L'auto-détection par extension ne fonctionne que sur un fichier **enregistré**
+  (un onglet non enregistré n'a pas de chemin, donc pas d'extension) — utilisez
+  alors le menu du plugin. `_wcsicmp` rend la détection insensible à la casse.
 - **Pas de logique de colonne 72** (`//*` de continuation en col. 72) dans
   cette v1 : les cartes de continuation sont colorées comme des opérandes,
   ce qui couvre l'usage courant.

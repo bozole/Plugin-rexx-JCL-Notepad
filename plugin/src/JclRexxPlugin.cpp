@@ -38,10 +38,14 @@ static uptr_t CurrentBufferId() {
 }
 
 static std::wstring PathOfBuffer(uptr_t id) {
-    wchar_t buf[MAX_PATH + 1] = {};
-    ::SendMessage(g_npp._nppHandle, NPPM_GETFULLPATHFROMFILEID, static_cast<WPARAM>(id),
-                  reinterpret_cast<LPARAM>(buf));
-    return buf;
+    LRESULT n = ::SendMessage(g_npp._nppHandle, NPPM_GETFULLPATHFROMBUFFERID,
+                              static_cast<WPARAM>(id), 0);
+    if (n <= 0) return std::wstring();
+    std::wstring path(static_cast<size_t>(n) + 1, L'\0');
+    ::SendMessage(g_npp._nppHandle, NPPM_GETFULLPATHFROMBUFFERID, static_cast<WPARAM>(id),
+                  reinterpret_cast<LPARAM>(path.data()));
+    path.resize(static_cast<size_t>(n));
+    return path;
 }
 
 static LangMode ModeFromPath(const std::wstring &path) {
