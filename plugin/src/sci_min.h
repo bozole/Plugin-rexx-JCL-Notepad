@@ -63,8 +63,11 @@ typedef intptr_t Sci_Position;
 #define SCI_SETIDLESTYLING 2692
 #define SCI_SETILEXER 4003
 
-// Éléments (API Scintilla 5, prioritaire sur les anciens SCI_SETCARET*)
+// Éléments (API Scintilla 5, prioritaire sur les anciens SCI_SETCARE*)
+// Valeurs vérifiées dans Scintilla.h officiel (dépôt notepad-plus-plus) :
+// 2753=set, 2754=get, 2755=reset
 #define SCI_SETELEMENTCOLOUR 2753
+#define SCI_RESETELEMENTCOLOUR 2755
 #define SC_ELEMENT_CARET 40
 #define SC_ELEMENT_CARET_LINE_BACK 50
 

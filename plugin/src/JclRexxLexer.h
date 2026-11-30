@@ -17,6 +17,13 @@ void ApplyStyles(HWND hSci, LangMode mode);
 // black background.
 void ApplyCaret(HWND hSci);
 
+// Restores the Scintilla element colours (caret, current line background) to
+// their Notepad++ theme values. Element colours are per Scintilla view, not
+// per buffer, so this MUST be called when leaving a JCL/REXX buffer for an
+// unmanaged document, otherwise the black current-line band follows the
+// caret on a white background.
+void ResetViewColours(HWND hSci);
+
 // Styles [start, end) with the per-line state machines. Cross-line state
 // (JCL instream data, REXX comment nesting) is read from / written to
 // Scintilla line states, so incremental restyling is safe.

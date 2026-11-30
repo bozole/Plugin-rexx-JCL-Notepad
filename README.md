@@ -207,6 +207,13 @@ recommandé). Les noms `language="..."` correspondent aux noms des UDL v1 et v2.
   L'auto-détection par extension ne fonctionne que sur un fichier **enregistré**
   (un onglet non enregistré n'a pas de chemin, donc pas d'extension) — utilisez
   alors le menu du plugin. `_wcsicmp` rend la détection insensible à la casse.
+- **`SCI_RESETELEMENTCOLOUR = 2755`** (vérifié dans `Scintilla.h` de
+  notepad-plus-plus master ; 2754 = `SCI_GETELEMENTCOLOUR`) : utilisé depuis la
+  v2.4 pour restituer au thème Notepad++ les couleurs d'éléments (caret,
+  ligne courante) posées sur une vue Scintilla. Les couleurs d'éléments sont
+  **par contrôle Scintilla, pas par buffer** : sans ce reset, le fond noir de
+  la ligne courante persiste quand on quitte un buffer JCL/REXX pour un
+  document non géré (bande noire suivant le curseur sur fond blanc).
 - **Pas de logique de colonne 72** (`//*` de continuation en col. 72) dans
   cette v1 : les cartes de continuation sont colorées comme des opérandes,
   ce qui couvre l'usage courant.

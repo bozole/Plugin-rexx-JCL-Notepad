@@ -459,6 +459,15 @@ void ApplyCaret(HWND hSci) {
     S(hSci, SCI_SETCARETWIDTH, 2);
 }
 
+void ResetViewColours(HWND hSci) {
+    // Rend à Notepad++ la main sur le caret et la ligne courante (couleurs du
+    // thème). Sans cela, le fond noir de ligne courante posé sur un buffer
+    // JCL/REXX persiste sur le contrôle Scintilla quand on bascule vers un
+    // document non géré (bande noire suivant le caret sur fond blanc).
+    S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_CARET, 0);
+    S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, 0);
+}
+
 void ApplyStyles(HWND hSci, LangMode mode) {
     (void)mode;
     S(hSci, SCI_SETCODEPAGE, SC_CP_UTF8);
