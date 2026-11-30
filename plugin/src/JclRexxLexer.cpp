@@ -454,7 +454,11 @@ void DefineStyle(HWND h, int sid, COLORREF fore, bool bold, bool italic) {
 namespace JclRexx {
 
 void ApplyCaret(HWND hSci) {
-    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET, 0xFFFFFF);
+    // Les couleurs d'éléments sont des colouralpha (RGBA, alpha = octet haut,
+    // cf. Editor.cxx : ColourRGBA(lParam)) → alpha 0xFF = opaque. Le rendu GDI
+    // de N++ ignore l'alpha, mais le canal legacy SCI_SETCARETFORE (couleur RGB
+    // simple) est maintenu en secours.
+    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET, 0xFFFFFFFF);
     S(hSci, SCI_SETCARETFORE, 0xFFFFFF);
     S(hSci, SCI_SETCARETWIDTH, 2);
 }
@@ -473,7 +477,7 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     S(hSci, SCI_SETCODEPAGE, SC_CP_UTF8);
     S(hSci, SCI_SETIDLESTYLING, SC_IDLESTYLING_ALL);
     ApplyCaret(hSci);
-    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, C_BG);
+    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, 0xFF000000 | C_BG);
     S(hSci, SCI_STYLESETFORE, STYLE_DEFAULT, C_DEFAULT);
     S(hSci, SCI_STYLESETBACK, STYLE_DEFAULT, C_BG);
     int size = static_cast<int>(S(hSci, SCI_STYLEGETSIZE, STYLE_DEFAULT));

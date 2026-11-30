@@ -195,13 +195,18 @@ recommandé). Les noms `language="..."` correspondent aux noms des UDL v1 et v2.
 
 ## 3. Points de vigilance
 
-- **`SCI_SETILEXER = 4003`** (Scintilla 5) : valeur issue de l'en-tête généré
-  de Scintilla 5 ; le *mode d'emploi* (`SCI_SETILEXER, 0, nullptr` →
-  `SCN_STYLENEEDED` → `SCI_STARTSTYLING`/`SCI_SETSTYLING`) est attesté par du
-  code de production (TortoiseGit `SciEdit.cpp`, Notepad++ `Buffer.cpp`). Si la
-  coloration ne s'active pas, revérifiez la valeur dans
-  `scintilla/include/Scintilla.h` du dépôt notepad-plus-plus (fin de fichier)
-  et ajustez `plugin/src/sci_min.h`.
+- **`SCI_SETILEXER = 4033`** (Scintilla 5) : valeur vérifiée directement dans
+  `scintilla/include/Scintilla.h` du dépôt notepad-plus-plus master (ligne
+  1243). *Avertissement historique* : avant la v2.5, le plugin envoyait 4003
+  (message supprimé de Scintilla 5, donc sans effet) — la coloration
+  fonctionnait uniquement grâce aux replis `SCN_UPDATEUI`/`SCN_MODIFIED`.
+  La possession du lexer est sûre : Scintilla fait `instance.reset()`
+  (`unique_ptr`) sur l'ILexer5 passé par N++, qui ne conserve aucune référence.
+- **Couleurs d'éléments = colouralpha (RGBA)** : `SCI_SETELEMENTCOLOUR` prend
+  une couleur RGBA dont l'octet haut est l'alpha (`Editor.cxx` :
+  `ColourRGBA(lParam)`) — le plugin passe désormais alpha 0xFF (opaque). Le
+  rendu GDI de N++ ignore l'alpha, mais c'est conforme et robuste si un jour
+  le rendu Direct2D est utilisé.
 - **NPPM_GETFULLPATHFROMBUFFERID (NPPMSG+58)** et **NPPM_GETCURRENTBUFFERID
   (NPPMSG+60)** : valeurs vérifiées contre `Notepad_plus_msgs.h` (master).
   L'auto-détection par extension ne fonctionne que sur un fichier **enregistré**

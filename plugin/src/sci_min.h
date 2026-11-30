@@ -4,12 +4,14 @@
 // and scintilla.org/Scintilla5Migration.html. Only the subset used by this plugin
 // is defined here so the plugin does not need the full upstream headers.
 //
-// NOTE: SCI_SETILEXER = 4003 comes from the Scintilla 5 generated header (the
-// Scintilla 4 value 4003 was SCI_COLOURISE, removed in v5). Usage pattern
-// verified in production code (TortoiseGit SciEdit.cpp:1804-1806):
-//   SCI_CLEARDOCUMENTSTYLE; SCI_SETILEXER(0, nullptr); SCI_COLOURISE(0, -1);
-// If styling does not activate, re-check the value against the current
-// scintilla/include/Scintilla.h from notepad-plus-plus master (tail of file).
+// NOTE: SCI_SETILEXER = 4033, verified directly against
+// scintilla/include/Scintilla.h of notepad-plus-plus master (line 1243).
+// (4003 was SCI_COLOURISE in Scintilla 4, removed in v5 — sending 4003 was
+// silently ignored, which is why the UPDATEUI/MODIFIED fallbacks were needed.)
+// Ownership is safe: ScintillaBase::WndProc calls LexState()->SetInstance()
+// which does instance.reset(instance_) (unique_ptr); Notepad++ passes fresh
+// CreateLexer() results without keeping a reference (ScintillaEditView.cpp),
+// so SCI_SETILEXER(0,0) frees N++'s lexer with no double-free.
 
 #pragma once
 
@@ -61,7 +63,7 @@ typedef intptr_t Sci_Position;
 #define SCI_GETDIRECTFUNCTION 2184
 #define SCI_GETDIRECTPOINTER 2185
 #define SCI_SETIDLESTYLING 2692
-#define SCI_SETILEXER 4003
+#define SCI_SETILEXER 4033
 
 // Éléments (API Scintilla 5, prioritaire sur les anciens SCI_SETCARE*)
 // Valeurs vérifiées dans Scintilla.h officiel (dépôt notepad-plus-plus) :
@@ -90,6 +92,8 @@ typedef intptr_t Sci_Position;
 #define SC_MOD_INSERTTEXT 0x1
 #define SC_MOD_DELETETEXT 0x2
 
+// Layout identical to struct SCNotification in Scintilla.h of
+// notepad-plus-plus master (fields verified in order).
 struct SCNotification {
     NMHDR nmhdr;
     Sci_Position position;
@@ -98,16 +102,22 @@ struct SCNotification {
     int modificationType;
     const char *text;
     Sci_Position length;
-    int linesAdded;
+    Sci_Position linesAdded;
     int message;
     uptr_t wParam;
     sptr_t lParam;
-    int lines;
-    int annotationLines;
-    int annotationStyle;
+    Sci_Position line;
+    int foldLevelNow;
+    int foldLevelPrev;
+    int margin;
+    int listType;
+    int x;
+    int y;
     int token;
-    int annotationLinesAdded;
+    Sci_Position annotationLinesAdded;
     int updated;
+    int listCompletionMethod;
+    int characterSource;
 };
 
 
