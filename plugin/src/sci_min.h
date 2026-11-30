@@ -79,7 +79,10 @@ typedef intptr_t Sci_Position;
 #define SC_IDLESTYLING_ALL 3
 
 #define STYLE_DEFAULT 32
+#define STYLE_LINENUMBER 33
 #define STYLE_LASTPREDEFINED 39
+#define SCI_STYLEGETFORE 2481
+#define SCI_STYLEGETBACK 2482
 #define STYLE_MAX 255
 #define SC_CP_UTF8 65001
 

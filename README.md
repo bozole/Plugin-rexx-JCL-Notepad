@@ -207,6 +207,11 @@ recommandé). Les noms `language="..."` correspondent aux noms des UDL v1 et v2.
   `ColourRGBA(lParam)`) — le plugin passe désormais alpha 0xFF (opaque). Le
   rendu GDI de N++ ignore l'alpha, mais c'est conforme et robuste si un jour
   le rendu Direct2D est utilisé.
+- **Numéros de ligne** : `SCI_STYLECLEARALL` (indispensable pour propager le
+  fond noir) recopie `STYLE_DEFAULT` sur tous les styles, y compris
+  `STYLE_LINENUMBER` (33). Depuis la v2.6, le plugin sauvegarde les couleurs
+  de la marge avant le clear et les restaure après → la marge garde les
+  couleurs du thème Notepad++ (lisibilité).
 - **NPPM_GETFULLPATHFROMBUFFERID (NPPMSG+58)** et **NPPM_GETCURRENTBUFFERID
   (NPPMSG+60)** : valeurs vérifiées contre `Notepad_plus_msgs.h` (master).
   L'auto-détection par extension ne fonctionne que sur un fichier **enregistré**

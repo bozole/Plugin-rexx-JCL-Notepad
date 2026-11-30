@@ -482,7 +482,14 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     S(hSci, SCI_STYLESETBACK, STYLE_DEFAULT, C_BG);
     int size = static_cast<int>(S(hSci, SCI_STYLEGETSIZE, STYLE_DEFAULT));
     if (size > 0 && size < 12) S(hSci, SCI_STYLESETSIZE, STYLE_DEFAULT, 12);
+    // Conserver les couleurs de la marge des numéros de ligne du thème
+    // Notepad++ : SCI_STYLECLEARALL recopie STYLE_DEFAULT (vert) sur tous les
+    // styles, y compris STYLE_LINENUMBER — on sauvegarde avant, restaure après.
+    const long lnFore = static_cast<long>(S(hSci, SCI_STYLEGETFORE, STYLE_LINENUMBER));
+    const long lnBack = static_cast<long>(S(hSci, SCI_STYLEGETBACK, STYLE_LINENUMBER));
     S(hSci, SCI_STYLECLEARALL);
+    S(hSci, SCI_STYLESETFORE, STYLE_LINENUMBER, lnFore);
+    S(hSci, SCI_STYLESETBACK, STYLE_LINENUMBER, lnBack);
     DefineStyle(hSci, S_COMMENT, C_COMMENT, false, true);
     DefineStyle(hSci, S_KEYWORD, C_KEYWORD, true, false);
     DefineStyle(hSci, S_OPERAND, C_OPERAND, false, false);
