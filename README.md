@@ -146,11 +146,14 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
 ### UDL v2 et palette du plugin
 
 - `udl/JCL-ISPF-v2.xml` / `udl/REXX-ISPF-v2.xml` : mêmes définitions que v1,
-  couleurs ISPF HILITE sur **fond noir** : texte blanc, commentaires vert,
-  mots-clés turquoise, chaînes et nombres jaune, variables `&` et labels rose,
-  données instream gris.
-- Le **plugin v2.1** applique la même palette (voir « À propos » : « Version du
-  plugin : 2.1 (palette ISPF 3270) »).
+  palette relevée sur un **vrai terminal 3270** (TSO/ISPF, HILITE actif —
+  captures fournies par l'utilisateur) : fond noir, texte standard **vert**,
+  instructions et built-ins **rouge**, chaînes **blanc**, commentaires
+  **turquoise**, opérateurs (= > + :) **jaune**. JCL : variables symboliques
+  `&` en rose (provisoire, en attente d'une capture JCL), données instream
+  grises.
+- Le **plugin v2.2** applique la même palette (voir « À propos » : « Version du
+  plugin : 2.2 »).
 - **Coloration en temps réel** : le plugin recolore à chaque frappe/collage/
   suppression via `SCN_MODIFIED` (plus de délai jusqu'à l'appui sur Entrée).
 - **Chaîne non refermée** : en REXX, un guillemet laissé ouvert maintient la

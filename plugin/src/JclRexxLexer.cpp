@@ -7,6 +7,7 @@
 
 #include "JclRexxLexer.h"
 
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -22,6 +23,7 @@ constexpr int S_INSTREAM = 46;
 constexpr int S_SYMBOLIC = 47;
 constexpr int S_LABEL    = 48;
 constexpr int S_BUILTIN  = 49;
+constexpr int S_OPERATOR = 50;
 
 constexpr int JCL_INSTREAM = 1;
 constexpr int JCL_OPENSTR  = 2;
@@ -34,19 +36,21 @@ constexpr int REXX_DEPTH_MASK = 0xFF;
 constexpr int REXX_OPENSTR    = 0x100;
 constexpr int REXX_DQUOTE     = 0x200;
 
-// Palette ISPF HILITE sur fond noir (terminal 3270).
+// Palette relevée sur un vrai terminal 3270 (WinCom, TSO/ISPF HILITE actif),
+// capture du SAMPLE.rexx fournie par l'utilisateur (jeu de couleurs 3270 standard).
 // COLORREF = 0x00BBGGRR.
 constexpr COLORREF C_BG       = 0x000000; // noir 3270
-constexpr COLORREF C_DEFAULT  = 0xC0C0C0; // blanc ISPF
-constexpr COLORREF C_COMMENT  = 0x00C000; // vert
-constexpr COLORREF C_KEYWORD  = 0xC0C000; // turquoise
-constexpr COLORREF C_OPERAND  = 0xC0C0C0; // blanc
-constexpr COLORREF C_STRING   = 0x0000C0; // jaune
-constexpr COLORREF C_NUMBER   = 0x0000C0; // jaune (constantes)
-constexpr COLORREF C_INSTREAM = 0x808080; // gris (données instream)
-constexpr COLORREF C_SYMBOLIC = 0xC000FF; // rose
-constexpr COLORREF C_LABEL    = 0xC000FF; // rose
-constexpr COLORREF C_BUILTIN  = 0xC0C000; // turquoise (non gras)
+constexpr COLORREF C_DEFAULT  = 0x00FF00; // vert : texte standard (variables, nombres, commandes TSO)
+constexpr COLORREF C_COMMENT  = 0xFFFF00; // turquoise : commentaires
+constexpr COLORREF C_KEYWORD  = 0x0000FF; // rouge : instructions REXX / verbes JCL
+constexpr COLORREF C_OPERAND  = 0x00FF00; // vert : opérandes
+constexpr COLORREF C_STRING   = 0xFFFFFF; // blanc : chaînes
+constexpr COLORREF C_NUMBER   = 0x00FF00; // vert : constantes numériques
+constexpr COLORREF C_INSTREAM = 0x808080; // gris : données instream (JCL, à caler sur capture)
+constexpr COLORREF C_SYMBOLIC = 0xFF00FF; // rose 3270 : variables symboliques JCL (à caler sur capture)
+constexpr COLORREF C_LABEL    = 0x00FF00; // vert : labels (comme le texte standard)
+constexpr COLORREF C_BUILTIN  = 0x0000FF; // rouge : fonctions built-in et variables spéciales (rc...)
+constexpr COLORREF C_OPERATOR = 0x00FFFF; // jaune : opérateurs = + - > < : (non gras)
 
 inline LRESULT S(HWND h, UINT m, WPARAM w = 0, LPARAM l = 0) {
     return ::SendMessage(h, m, w, l);
@@ -416,9 +420,7 @@ void StyleRexxLine(const Styler &st, const std::string &t, int &depth) {
             if (InList(kRexxKeywords, w)) style = S_KEYWORD;
             else if (InList(kRexxBuiltins, w)) style = S_BUILTIN;
             else if (InList(kRexxServices, w) || InList(kRexxEnvs, w)) style = S_BUILTIN;
-            else if (InList(kRexxSpecialVars, w)) style = S_SYMBOLIC;
-            else if (w.size() >= 4 && Up(w[0]) == 'S' && Up(w[1]) == 'Y' && Up(w[2]) == 'S') style = S_SYMBOLIC;
-            else if (!w.empty() && w.back() == '.') style = S_SYMBOLIC;
+            else if (InList(kRexxSpecialVars, w)) style = S_BUILTIN;
 
             if (style == S_DEFAULT && prevAddress) style = S_BUILTIN;
             if (style == S_DEFAULT) {
@@ -431,6 +433,7 @@ void StyleRexxLine(const Styler &st, const std::string &t, int &depth) {
             i = j;
             continue;
         }
+        if (c && strchr("=+-*<>|&\\~^:", c)) { st.Run(i, 1, S_OPERATOR); ++i; continue; }
         st.Run(i, 1, S_DEFAULT);
         ++i;
     }
@@ -474,6 +477,9 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     DefineStyle(hSci, S_SYMBOLIC, C_SYMBOLIC, true, false);
     DefineStyle(hSci, S_LABEL, C_LABEL, true, false);
     DefineStyle(hSci, S_BUILTIN, C_BUILTIN, false, false);
+    DefineStyle(hSci, S_OPERATOR, C_OPERATOR, false, false);
+    S(hSci, SCI_STYLESETFORE, STYLE_LINENUMBER, C_DEFAULT);
+    S(hSci, SCI_STYLESETBACK, STYLE_LINENUMBER, C_BG);
 }
 
 void StyleRange(HWND hSci, Sci_Position start, Sci_Position end, LangMode mode) {
