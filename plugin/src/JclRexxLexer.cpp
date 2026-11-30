@@ -46,8 +46,8 @@ constexpr COLORREF C_KEYWORD  = 0x0000FF; // rouge : instructions REXX / verbes 
 constexpr COLORREF C_OPERAND  = 0x00FF00; // vert : opérandes
 constexpr COLORREF C_STRING   = 0xFFFFFF; // blanc : chaînes
 constexpr COLORREF C_NUMBER   = 0x00FF00; // vert : constantes numériques
-constexpr COLORREF C_INSTREAM = 0x808080; // gris : données instream (JCL, à caler sur capture)
-constexpr COLORREF C_SYMBOLIC = 0xFF00FF; // rose 3270 : variables symboliques JCL (à caler sur capture)
+constexpr COLORREF C_INSTREAM = 0xFF8080; // bleu #8080FF : données instream (capture JCL réelle)
+constexpr COLORREF C_SYMBOLIC = 0xFF00FF; // rose 3270 : variables symboliques JCL (pas de capture, provisoire)
 constexpr COLORREF C_LABEL    = 0x00FF00; // vert : labels (comme le texte standard)
 constexpr COLORREF C_BUILTIN  = 0x0000FF; // rouge : fonctions built-in et variables spéciales (rc...)
 constexpr COLORREF C_OPERATOR = 0x00FFFF; // jaune : opérateurs = + - > < : (non gras)
@@ -98,7 +98,9 @@ std::string GetLineText(HWND h, Sci_Position line) {
 // ---------------------------------------------------------------------------
 
 const char *const kJclVerbs[] = {
-    "JOB", "EXEC", "DD", "PROC", "PEND", "SET", "IF", "ELSE", "ELSEIF", "ENDIF",
+    // ELSE/ELSEIF/ENDIF volontairement absents : ISPF HILITE les affiche en
+    // couleur standard (vert), contrairement à IF/THEN (rouge).
+    "JOB", "EXEC", "DD", "PROC", "PEND", "SET", "IF",
     "INCLUDE", "JCLLIB", "OUTPUT", "CNTL", "ENDCNTL", "EXPORT", "XMIT", "COMMAND", nullptr
 };
 
@@ -176,12 +178,16 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             while (j < n && (IsAlnum(t[j]) || IsNat(t[j]))) ++j;
             std::string w = t.substr(static_cast<size_t>(i), static_cast<size_t>(j - i));
             int stl = S_OPERAND;
-            if (j < n && t[j] == '=') stl = S_KEYWORD;
-            else if (EqI(w, "THEN") || EqI(w, "ELSE") || EqI(w, "ENDIF")) stl = S_KEYWORD;
-            else if (i >= 4 && t.compare(i - 4, 4, "PGM=") == 0) stl = S_BUILTIN;
+            if (EqI(w, "THEN")) stl = S_KEYWORD;
             flush(i);
             st.Run(i, j - i, stl);
             runStart = i = j;
+            continue;
+        }
+        if (c == '(' || c == ')' || c == ',' || c == '=') {
+            flush(i);
+            st.Run(i, 1, S_OPERATOR);
+            runStart = ++i;
             continue;
         }
         ++i;
@@ -252,7 +258,7 @@ void StyleJclLine(const Styler &st, const std::string &t, int &state) {
     const Sci_Position n = static_cast<Sci_Position>(t.size());
     if (state & JCL_INSTREAM) {
         if (n >= 2 && t[0] == '/' && t[1] == '*') {
-            st.Run(0, n, S_COMMENT);
+            st.Run(0, n, S_OPERAND);
             state &= ~JCL_INSTREAM;
         } else {
             st.Run(0, n, S_INSTREAM);
@@ -264,7 +270,7 @@ void StyleJclLine(const Styler &st, const std::string &t, int &state) {
         return;
     }
     if (n >= 2 && t[0] == '/' && t[1] == '*') {
-        st.Run(0, n, S_COMMENT);
+        st.Run(0, n, S_OPERAND);
         return;
     }
     if (n >= 2 && t[0] == '/' && t[1] == '/') {
@@ -338,7 +344,6 @@ bool OnlySpacesBefore(const std::string &t, Sci_Position i) {
 void StyleRexxLine(const Styler &st, const std::string &t, int &depth) {
     const Sci_Position n = static_cast<Sci_Position>(t.size());
     Sci_Position i = 0;
-    bool prevAddress = false;
     int nest = depth & REXX_DEPTH_MASK;
     bool strOpen = (depth & REXX_OPENSTR) != 0;
     char qc = (depth & REXX_DQUOTE) ? '"' : '\'';
@@ -419,17 +424,14 @@ void StyleRexxLine(const Styler &st, const std::string &t, int &depth) {
             int style = S_DEFAULT;
             if (InList(kRexxKeywords, w)) style = S_KEYWORD;
             else if (InList(kRexxBuiltins, w)) style = S_BUILTIN;
-            else if (InList(kRexxServices, w) || InList(kRexxEnvs, w)) style = S_BUILTIN;
             else if (InList(kRexxSpecialVars, w)) style = S_BUILTIN;
 
-            if (style == S_DEFAULT && prevAddress) style = S_BUILTIN;
             if (style == S_DEFAULT) {
                 Sci_Position k = j;
                 while (k < n && t[k] == ' ') ++k;
                 if (k < n && t[k] == ':' && OnlySpacesBefore(t, i)) style = S_LABEL;
             }
             st.Run(i, j - i, style);
-            prevAddress = (style == S_KEYWORD && EqI(w, "ADDRESS"));
             i = j;
             continue;
         }
@@ -478,8 +480,6 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     DefineStyle(hSci, S_LABEL, C_LABEL, true, false);
     DefineStyle(hSci, S_BUILTIN, C_BUILTIN, false, false);
     DefineStyle(hSci, S_OPERATOR, C_OPERATOR, false, false);
-    S(hSci, SCI_STYLESETFORE, STYLE_LINENUMBER, C_DEFAULT);
-    S(hSci, SCI_STYLESETBACK, STYLE_LINENUMBER, C_BG);
 }
 
 void StyleRange(HWND hSci, Sci_Position start, Sci_Position end, LangMode mode) {
