@@ -173,23 +173,22 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             continue;
         }
         if (c == ' ' || c == '\t') {
-            // Champ commentaire JCL (retour utilisateur z/OS, v2.8) : seul le
-            // mot-clé COMMENT (premier mot du champ, casse indifférente, un
-            // ':' collé toléré) fait passer la suite de la ligne en commentaire
-            // (turquoise) — et UNIQUEMENT jusqu'à la fin de la ligne courante :
-            // la ligne suivante repart en mode normal. Tout autre texte après
-            // les opérandes reste stylé normalement (non commenté).
+            // Champ commentaire JCL (confirmé z/OS par l'utilisateur, v2.9) :
+            // à partir du début du champ opérandes (ex. PGM=nom), le PREMIER
+            // blanc — même collé après le '=' de PGM= — fait passer tout le
+            // reste de la ligne en commentaire (turquoise). Un ou plusieurs
+            // blancs : seuls des blancs jusqu'à la fin de ligne ne déclenchent
+            // rien. Uniquement la ligne courante : la ligne suivante repart en
+            // mode normal. (Le mot COMMENT de la capture Ex1 n'était qu'un
+            // texte de champ commentaire comme un autre — il n'existe aucune
+            // instruction JCL COMMENT dans la doc IBM.)
             if (hadOperand) {
                 Sci_Position k = i;
                 while (k < n && (t[k] == ' ' || t[k] == '\t')) ++k;
-                if (k < n && (t[k] == 'C' || t[k] == 'c')) {
-                    Sci_Position w = k;
-                    while (w < n && IsAlnum(t[w])) ++w;
-                    if (w - k == 7 && EqI(t.substr(static_cast<size_t>(k), 7), "COMMENT")) {
-                        flush(i);
-                        st.Run(i, n - i, S_COMMENT);
-                        return;
-                    }
+                if (k < n) {
+                    flush(i);
+                    st.Run(i, n - i, S_COMMENT);
+                    return;
                 }
             }
             ++i;
