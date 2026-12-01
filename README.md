@@ -167,6 +167,10 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   nombre quelconque — entre la condition et `THEN` sont **tolérés** et ne
   déclenchent pas le commentaire ; `THEN` reste rouge. Après `THEN`, la règle
   générale s'applique (premier blanc → commentaire).
+- **Opérateurs des conditions IF (v2.11, liste confirmée z/OS)** : tous en
+  **jaune** — `<` `>` `<>` `!` `=` `>=` `<=` `=<` `*` `/` `//` `%` `==` `&`
+  `\` `&&` — avec correspondance du plus long d'abord (`<>`, `>=`, `<=`,
+  `==`, `=<`, `//` avant les caractères simples).
 - **Fin d'instream sans DLM (v2.7)** : le bloc instream après `DD *` se termine
   non seulement à la carte `/*`, mais aussi à toute carte `//` (capture Ex1 :
   `//SYSUT2 DD SYSOUT=A` est re-colorée en JCL normal).
@@ -175,8 +179,8 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   sont bleues (même un pseudo-JCL `//...` ou un `/*` — sur `DD DATA`, `/*` est
   une donnée, pas un délimiteur) ; après la carte délimiteur, la coloration JCL
   normale reprend.
-- Le **plugin v2.10** applique la même palette (voir « à propos » : « Version du
-  plugin : 2.10 »).
+- Le **plugin v2.11** applique la même palette (voir « à propos » : « Version du
+  plugin : 2.11 »).
 - **Coloration en temps réel** : le plugin recolore à chaque frappe/collage/
   suppression via `SCN_MODIFIED` (plus de délai jusqu'à l'appui sur Entrée).
 - **Chaîne non refermée** : en REXX, un guillemet laissé ouvert maintient la

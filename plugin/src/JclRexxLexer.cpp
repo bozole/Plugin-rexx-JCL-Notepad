@@ -113,6 +113,14 @@ bool IsJclVerb(const std::string &w) {
     return false;
 }
 
+// Opérateurs logiques/arithmétiques des conditions IF...THEN (jaunes).
+// Liste confirmée par l'utilisateur sur z/OS (v2.11). Correspondance du plus
+// long d'abord : <>, >=, <=, ==, =<, // avant les caractères simples.
+const char *const kJclCondOps[] = {
+    "<>", ">=", "<=", "==", "=<", "//", "&&",
+    "!", "&", "\\", "<", ">", "*", "/", "%", nullptr
+};
+
 // Registre des délimiteurs DLM= par vue Scintilla : l'état inter-lignes ne
 // transportant qu'un entier, chaque délimiteur reçoit un identifiant 1-254
 // stocké dans les bits 8-15 du line state.
@@ -268,6 +276,21 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             hadOperand = true;
             continue;
         }
+        // Opérateurs logiques/arithmétiques (conditions IF, v2.11) : jaune.
+        bool opMatched = false;
+        for (int oi = 0; kJclCondOps[oi]; ++oi) {
+            Sci_Position L = static_cast<Sci_Position>(strlen(kJclCondOps[oi]));
+            if (i + L <= n && t.compare(static_cast<size_t>(i), static_cast<size_t>(L),
+                                        kJclCondOps[oi]) == 0) {
+                flush(i);
+                st.Run(i, L, S_OPERATOR);
+                runStart = i = i + L;
+                hadOperand = true;
+                opMatched = true;
+                break;
+            }
+        }
+        if (opMatched) continue;
         ++i;
     }
     flush(n);
