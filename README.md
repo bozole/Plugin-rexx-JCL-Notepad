@@ -154,14 +154,19 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   JCL conditionnel : `IF`/`THEN`/`ELSE`/`ELSEIF`/`ENDIF` tous **rouge**
   (calibration v2.7 sur captures z/OS). Variables symboliques JCL : le `&` est
   **jaune** (ponctuation) et le nom **vert** — jamais rose.
-- **Champ commentaire JCL (règle confirmée z/OS, v2.9)** : à partir du début
-  du champ opérandes (ex. `PGM=nom`), le **premier blanc** de la ligne — même
-  collé après le `=` de `PGM=` — fait passer **tout le reste de la ligne** en
-  **turquoise** (un ou plusieurs blancs ; des blancs seuls en fin de ligne ne
-  déclenchent rien). Uniquement la ligne courante : la suivante repart en mode
-  normal. Le mot `COMMENT` n'est pas une instruction JCL (rien dans la doc
-  IBM) : dans la capture Ex1, c'était simplement un texte de champ commentaire
-  comme un autre.
+- **Champ commentaire JCL (règle confirmée z/OS, v2.9/v2.10)** : à partir du
+  début du champ opérandes (ex. `PGM=nom`), le **premier blanc** de la ligne —
+  même collé après le `=` de `PGM=` — fait passer **tout le reste de la ligne**
+  en **turquoise** (un ou plusieurs blancs ; des blancs seuls en fin de ligne
+  ne déclenchent rien). Uniquement la ligne courante : la suivante repart en
+  mode normal. Le mot `COMMENT` n'est pas une instruction JCL (rien dans la
+  doc IBM) : dans la capture Ex1, c'était simplement un texte de champ
+  commentaire comme un autre. La règle est **identique sur toutes les cartes**
+  JOB, EXEC, DD, SET… (confirmé z/OS).
+- **Cartes IF/ELSEIF (précision v2.10, confirmé z/OS)** : les blancs — en
+  nombre quelconque — entre la condition et `THEN` sont **tolérés** et ne
+  déclenchent pas le commentaire ; `THEN` reste rouge. Après `THEN`, la règle
+  générale s'applique (premier blanc → commentaire).
 - **Fin d'instream sans DLM (v2.7)** : le bloc instream après `DD *` se termine
   non seulement à la carte `/*`, mais aussi à toute carte `//` (capture Ex1 :
   `//SYSUT2 DD SYSOUT=A` est re-colorée en JCL normal).
@@ -170,8 +175,8 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   sont bleues (même un pseudo-JCL `//...` ou un `/*` — sur `DD DATA`, `/*` est
   une donnée, pas un délimiteur) ; après la carte délimiteur, la coloration JCL
   normale reprend.
-- Le **plugin v2.9** applique la même palette (voir « à propos » : « Version du
-  plugin : 2.9 »).
+- Le **plugin v2.10** applique la même palette (voir « à propos » : « Version du
+  plugin : 2.10 »).
 - **Coloration en temps réel** : le plugin recolore à chaque frappe/collage/
   suppression via `SCN_MODIFIED` (plus de délai jusqu'à l'appui sur Entrée).
 - **Chaîne non refermée** : en REXX, un guillemet laissé ouvert maintient la

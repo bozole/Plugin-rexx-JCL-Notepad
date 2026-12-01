@@ -148,11 +148,12 @@ Sci_Position ScanJclStringOpen(const std::string &t, Sci_Position pos, bool &clo
     return pos;
 }
 
-void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, int &state) {
+void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, int &state,
+                      bool untilThen = false, bool hadOperInit = false) {
     const Sci_Position n = static_cast<Sci_Position>(t.size());
     bool inString = (state & JCL_OPENSTR) != 0;
     Sci_Position runStart = i;
-    bool hadOperand = false;
+    bool hadOperand = hadOperInit; // vrai après THEN (le champ commentaire s'y applique)
 
     auto flush = [&](Sci_Position p) {
         if (p > runStart) st.Run(runStart, p - runStart, S_OPERAND);
@@ -173,6 +174,28 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             continue;
         }
         if (c == ' ' || c == '\t') {
+            if (untilThen) {
+                // Particularité IF (confirmée z/OS, v2.10) : entre IF et THEN,
+                // les blancs (en nombre quelconque) sont tolérés et ne
+                // déclenchent PAS le commentaire. La condition s'arrête au mot
+                // THEN (casse indifférente, mot autonome) : THEN est rouge, et
+                // après THEN on revient à la règle générale (premier blanc →
+                // commentaire).
+                Sci_Position k = i;
+                while (k < n && (t[k] == ' ' || t[k] == '\t')) ++k;
+                if (k + 4 <= n && (t[k] == 'T' || t[k] == 't') &&
+                    (t[k + 1] == 'H' || t[k + 1] == 'h') &&
+                    (t[k + 2] == 'E' || t[k + 2] == 'e') &&
+                    (t[k + 3] == 'N' || t[k + 3] == 'n') &&
+                    (k + 4 >= n || !(IsAlnum(t[k + 4]) || IsNat(t[k + 4])))) {
+                    flush(i);
+                    st.Run(k, 4, S_KEYWORD);
+                    StyleJclOperands(st, t, k + 4, state, false, true);
+                    return;
+                }
+                i = k; // blancs simples à l'intérieur de la condition
+                continue;
+            }
             // Champ commentaire JCL (confirmé z/OS par l'utilisateur, v2.9) :
             // à partir du début du champ opérandes (ex. PGM=nom), le PREMIER
             // blanc — même collé après le '=' de PGM= — fait passer tout le
@@ -347,7 +370,10 @@ void StyleJclStatement(const Styler &st, const std::string &t, int &state) {
         }
     }
 
-    StyleJclOperands(st, t, operandStart, state);
+    // IF/ELSEIF (v2.10) : les blancs entre la condition et THEN sont tolérés
+    // (pas de déclenchement du commentaire avant THEN).
+    StyleJclOperands(st, t, operandStart, state,
+                     EqI(verb, "IF") || EqI(verb, "ELSEIF"));
 }
 
 void StyleJclLine(const Styler &st, const std::string &t, int &state) {
