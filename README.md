@@ -1,6 +1,15 @@
 # Plugin-rexx-JCL-Notepad
 
-Un plugin développé par Mistral AI pour une coloration syntaxique identique à celle d'ISPF / Hilite pour le développement de Rexx et de JCL.
+Plugin Notepad++ pour le développement mainframe z/OS : **coloration syntaxique
+identique à ISPF/HILITE** (TSO) pour **JCL et REXX**, **auto-complétion**,
+rendu **terminal 3270** (fond noir, palette ISPF), et **envoi direct du fichier
+courant vers un PDS z/OS** (FTPS, raccourci Ctrl+Alt+Z, bouton de barre
+d'outils).
+
+Développé en collaboration avec Mistral AI (Vibe) : le lexing fidèle aux
+captures d'écran réelles de HILITE et le socle du transfert FTPS proviennent
+d'une itération étroite entre l'auteur du dépôt et l'assistant IA, chaque
+règle de coloration ayant été validée directement sur un système z/OS.
 
 # Notepad++ JCL / REXX — coloration syntaxique type ISPF (z/OS)
 
@@ -260,13 +269,21 @@ comportement inattendu, ce journal montre la dernière étape réussie.
 
 Le script (socle fourni et validé par l'utilisateur, adapté au plugin) :
 
-- FTPS explicite via **`curl.exe`** (`--ssl-reqd -k`, netrc temporaire
-  supprimé en fin de traitement — le `-k` est transitoire, faute de
-  certificat disponible sur la machine z/OS) ;
+- FTPS explicite via **`curl.exe`** (`--ssl-reqd`, TLS 1.2 minimum, netrc
+  temporaire protégé par ACL et supprimé en `finally` même en cas d'erreur
+  ou d'interruption) ;
+- **durcissement TLS optionnel mais recommandé** : passez l'empreinte SHA256
+  de la clé publique du serveur (`-ZosPin` ou variable d'environnement
+  `ZOS_PIN`) pour remplacer `-k` par `--pinnedpubkey` — le serveur est alors
+  **vérifié cryptographiquement sans avoir besoin d'un certificat de CA**
+  installé (procédure de calcul documentée en tête du script) ;
 - vérification de l'existence du PDS et **création à la demande**
   (`SITE DSNTYPE=LIBRARY|PDS RECFM= LRECL= BLKSIZE= TRACKS=...` + `MKD`) ;
 - conversion **UTF-8 → ISO-8859-15 → EBCDIC IBM-1147**
   (`SITE SBDATACONN=(IBM-1147,ISO8859-15)`, `SITE ENCODING=SBCS`) ;
+- validation **anti-injection** des noms de PDS et sanitisation des noms de
+  membres (A-Z 0-9 # $ @, 8 caractères max) avant insertion dans les
+  commandes FTP ;
 - nom de membre = nom de fichier en majuscules, 8 caractères max.
 
 **Installation** : copiez `zos/Transfert-Zos.ps1` **à côté de `JclRexxIspf.dll`**

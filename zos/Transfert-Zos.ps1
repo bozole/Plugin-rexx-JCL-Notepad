@@ -17,8 +17,29 @@ param (
     [Parameter(Mandatory=$false)] [string]$ZosUser,
     [Parameter(Mandatory=$false)] [string]$TargetPds,
     [Parameter(Mandatory=$false)] [string]$ZosHost,
-    [Parameter(Mandatory=$false)] [string]$MemberName
+    [Parameter(Mandatory=$false)] [string]$MemberName,
+    [Parameter(Mandatory=$false)] [string]$ZosPin
 )
+
+# Emprunteure de cle publique TLS (SHA256 base64) du serveur z/OS.
+# Si renseignee (-ZosPin ou variable d'env ZOS_PIN), curl verifie l'identite
+# du serveur SANS avoir besoin d'un certificat de CA installe (remplace -k).
+# Calcul possible une fois pour toutes (sur une machine avec openssl) :
+#   openssl s_client -connect HOTE:21 -starttls ftp </dev/null 2>/dev/null \
+#     | openssl x509 -pubkey -noout \
+#     | openssl pkey -pubin -outform DER \
+#     | openssl sha256 -binary | base64
+if ([string]::IsNullOrWhiteSpace($ZosPin)) { $ZosPin = $env:ZOS_PIN }
+
+# Options TLS communes a tous les appels curl :
+#   - TLS 1.2 minimum ;
+#   - verification par empreinte (--pinnedpubkey) si ZOS_PIN est fournie,
+#     sinon -k (certificat non verifie, solution transitoire).
+$CurlTls = @('--tlsv1.2', '-k')
+if (-not [string]::IsNullOrWhiteSpace($ZosPin)) {
+    $CurlTls = @('--tlsv1.2', '--pinnedpubkey', "sha256//$ZosPin")
+    Write-Host "[INFO] Verification TLS par empreinte de cle publique activee." -ForegroundColor DarkGray
+}
 
 # Hote z/OS : parametre, puis variable d'environnement, puis valeur par defaut
 # (PENSEZ A REMPLACER PAR VOTRE VRAIE IP / DNS z/OS CI-DESSOUS)
@@ -84,6 +105,15 @@ while ([string]::IsNullOrWhiteSpace($TargetPds)) {
     $TargetPds = (Read-Host "3. Bibliotheque cible z/OS (ex: MON.PDS.CIBLE)").Trim().ToUpper()
 }
 
+# Validation anti-injection : le nom de PDS est enchasse dans des commandes
+# FTP (-Q "MKD '...'", URL). On n'accepte que des noms z/OS valides :
+# qualifiers de 1 a 8 caracteres A-Z 0-9 # $ @, separes par des points.
+if ($TargetPds -notmatch '^[A-Z0-9#$@]{1,8}(\.[A-Z0-9#$@]{1,8}){1,4}$') {
+    Write-Host "[ERREUR] Nom de PDS invalide : '$TargetPds'" -ForegroundColor Red
+    Write-Host "         Qualifiers de 1 a 8 caracteres (A-Z 0-9 # $ @), separes par des points."
+    exit 1
+}
+
 # Mot de passe : variable d'environnement (posee par le plugin), sinon saisie.
 if (-not [string]::IsNullOrWhiteSpace($env:ZOS_PASS)) {
     $ZosPass = $env:ZOS_PASS
@@ -93,6 +123,7 @@ if (-not [string]::IsNullOrWhiteSpace($env:ZOS_PASS)) {
     $SecurePass = Read-Host "4. Mot de passe z/OS pour $ZosUser" -AsSecureString
     $BSTR = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecurePass)
     $ZosPass = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($BSTR)
+    [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($BSTR)
 }
 
 $NetrcFile = Join-Path $env:TEMP "zos_netrc_$(Get-Random).tmp"
@@ -102,12 +133,21 @@ login $ZosUser
 password $ZosPass
 "@ | Set-Content -Path $NetrcFile -Encoding ASCII
 
+# Le fichier netrc contient le mot de passe : on restreint les permissions au
+# seul utilisateur courant (retire l'heritage standard de %TEMP%).
+try { icacls $NetrcFile /inheritance:r /grant:r "${env:USERNAME}:F" | Out-Null } catch { }
+
+# --- A partir d'ici, tout est protege par try/finally : le fichier netrc
+# (qui contient le mot de passe) est supprime meme en cas d'erreur ou de
+# Ctrl+C pendant le traitement. ---
+try {
+
 # --- 3. VERIFICATION / CREATION DU PDS -------------------------------------
 
 Write-Host "`nVerification de l'existence de '$TargetPds' sur z/OS..." -ForegroundColor Cyan
 
 $PdsUrl = "ftp://$ZosHost/'$TargetPds'/"
-$CheckOutput = & curl.exe --ssl-reqd -k -s -S --list-only --netrc-file "$NetrcFile" "$PdsUrl" 2>&1
+$CheckOutput = & curl.exe @CurlTls --ssl-reqd -s -S --list-only --netrc-file "$NetrcFile" "$PdsUrl" 2>&1
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[INFO] Reponse z/OS : $CheckOutput" -ForegroundColor DarkGray
@@ -145,7 +185,7 @@ if ($LASTEXITCODE -ne 0) {
 
         Write-Host "`nCreation de '$TargetPds' en cours ($SiteAlloc)..." -ForegroundColor Cyan
 
-        $MkOutput = & curl.exe --ssl-reqd -k -s -S --netrc-file "$NetrcFile" -Q "$SiteAlloc" -Q "MKD '$TargetPds'" "ftp://$ZosHost/" 2>&1
+        $MkOutput = & curl.exe @CurlTls --ssl-reqd -s -S --netrc-file "$NetrcFile" -Q "$SiteAlloc" -Q "MKD '$TargetPds'" "ftp://$ZosHost/" 2>&1
 
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[ERREUR] Impossible de creer '$TargetPds' : $MkOutput" -ForegroundColor Red
@@ -186,9 +226,12 @@ foreach ($File in $Files) {
         $MemberName2 = ($MemberName.Trim().ToUpper())
     } else {
         $MemberName2 = $File.BaseName
-        if ($MemberName2.Length -gt 8) { $MemberName2 = $MemberName2.Substring(0, 8) }
         $MemberName2 = $MemberName2.ToUpper()
     }
+    # Sanitisation : seuls A-Z 0-9 # $ @ sont valides pour un membre z/OS.
+    $MemberName2 = ($MemberName2 -replace '[^A-Z0-9#$@]', '')
+    if ($MemberName2.Length -gt 8) { $MemberName2 = $MemberName2.Substring(0, 8) }
+    if (-not $MemberName2) { $MemberName2 = "MEMBRE" }
 
     Write-Host "Analyse et envoi de [$($File.Name)] vers membre [$MemberName2]..."
 
@@ -226,7 +269,7 @@ foreach ($File in $Files) {
 
     $Url = "ftp://$ZosHost/'$TargetPds($MemberName2)'"
 
-    & curl.exe --ssl-reqd -k --use-ascii -s -S --netrc-file "$NetrcFile" `
+    & curl.exe @CurlTls --ssl-reqd --use-ascii -s -S --netrc-file "$NetrcFile" `
         -Q "SITE ENCODING=SBCS" `
         -Q "SITE SBDATACONN=($ZosCodePage,ISO8859-15)" `
         -T "$TmpFile" "$Url"
@@ -240,6 +283,8 @@ foreach ($File in $Files) {
     Remove-Item -LiteralPath $TmpFile -Force -ErrorAction SilentlyContinue
 }
 
-Remove-Item -LiteralPath $NetrcFile -Force -ErrorAction SilentlyContinue
+} finally {
+    Remove-Item -LiteralPath $NetrcFile -Force -ErrorAction SilentlyContinue
+}
 Write-Host "----------------------------------------------------------------------"
 Write-Host "Traitement termine." -ForegroundColor Cyan
