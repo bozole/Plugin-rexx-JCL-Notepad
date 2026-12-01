@@ -205,7 +205,10 @@ INT_PTR CALLBACK DlgProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         ::SetDlgItemTextW(h, IDC_USER, ReadConfig(L"User").c_str());
         ::SetDlgItemTextW(h, IDC_PDS, ReadConfig(L"Pds").c_str());
         ::SetDlgItemTextW(h, IDC_MEMBER, ctx->member.c_str());
-        ::SetFocus(::GetDlgItem(h, ReadConfig(L"User").empty() ? IDC_USER : IDC_PASS));
+        // Focus sur le premier champ vide (hôte, sinon utilisateur, sinon mot de passe).
+        int first = ReadConfig(L"Host").empty() ? IDC_HOST
+                  : (ReadConfig(L"User").empty() ? IDC_USER : IDC_PASS);
+        ::SetFocus(::GetDlgItem(h, first));
         return FALSE; // focus déjà posé
     }
     case WM_COMMAND:
@@ -273,10 +276,21 @@ void CmdSendZos(const NppData &npp) {
     ctx.member = MemberFromPath(path);
 
     std::vector<BYTE> tmpl = BuildTemplate();
-    if (::DialogBoxIndirectParamW(::GetModuleHandleW(nullptr),
-                                  reinterpret_cast<LPCDLGTEMPLATEW>(tmpl.data()),
-                                  npp._nppHandle, DlgProc,
-                                  reinterpret_cast<LPARAM>(&ctx)) != IDOK)
+    INT_PTR dres = ::DialogBoxIndirectParamW(::GetModuleHandleW(nullptr),
+                                             reinterpret_cast<LPCDLGTEMPLATEW>(tmpl.data()),
+                                             npp._nppHandle, DlgProc,
+                                             reinterpret_cast<LPARAM>(&ctx));
+    if (dres == static_cast<INT_PTR>(-1)) {
+        // Diagnostic : la fenêtre n'a pas pu être créée (modèle invalide ?).
+        // On affiche le code d'erreur au lieu de rester silencieux.
+        ::MessageBoxW(npp._nppHandle,
+                      (L"Ouverture de la fenêtre de transfert impossible.\n"
+                       L"Code d'erreur Windows : " + std::to_wstring(::GetLastError()) +
+                       L"\nMerci de signaler ce code.").c_str(),
+                      L"Envoyer vers z/OS", MB_OK | MB_ICONERROR);
+        return;
+    }
+    if (dres != IDOK)
         return;
 
     // 3. Mémorisation du dernier emplacement (jamais le mot de passe).
