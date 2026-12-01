@@ -266,7 +266,9 @@ int RunTransferDialog(HWND owner, DialogCtx *ctx) {
     if (!::GetClassInfoExW(hInst, kWndClass, &wc)) {
         wc.lpfnWndProc   = TransferWndProc;
         wc.hInstance     = hInst;
-        wc.hCursor       = ::LoadCursorW(nullptr, IDC_ARROW);
+        // NB : MAKEINTRESOURCEW (et non IDC_ARROW, défini en ANSI dans les
+        // en-têtes) car la version W de LoadCursor attend un LPCWSTR.
+        wc.hCursor       = ::LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
         wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
         wc.lpszClassName = kWndClass;
         if (!::RegisterClassExW(&wc)) return 0;
