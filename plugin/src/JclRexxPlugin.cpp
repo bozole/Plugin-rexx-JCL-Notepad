@@ -9,6 +9,7 @@
 #include "npp_min.h"
 #include "sci_min.h"
 #include "JclRexxLexer.h"
+#include "JclRexxTransfert.h"
 
 #include <map>
 #include <string>
@@ -103,6 +104,7 @@ static void OnBufferActivated(uptr_t id) {
 }
 
 static void CmdApplyJcl()  { ApplyToCurrentBuffer(LANG_JCL); }
+static void CmdSendZosMenu() { JclRexx::CmdSendZos(g_npp); }
 static void CmdApplyRexx() { ApplyToCurrentBuffer(LANG_REXX); }
 
 static void CmdReapply() {
@@ -138,7 +140,7 @@ static void CmdDiagnostic() {
                        L"\n\nMode détecté : " + modeStr + why +
                        L"\n\nExtensions reconnues :\n  JCL  : .jcl .jcls .proc\n  REXX : .rexx .rex .exec\n\n"
                        L"Si le mode est correct mais que rien ne se colore, la DLL installée est "
-                       L"probablement une ancienne version (voir À propos : v2.12 attendu).";
+                       L"probablement une ancienne version (voir À propos : v2.13 attendu).";
     ::MessageBoxW(g_npp._nppHandle, msg.c_str(),
                   L"JCL/REXX ISPF — Diagnostic", MB_OK | MB_ICONINFORMATION);
 }
@@ -147,14 +149,16 @@ static void CmdAbout() {
     ::MessageBoxW(g_npp._nppHandle,
                   L"Coloration syntaxique JCL / REXX type ISPF (z/OS TSO)\n"
                   L"Lexer conteneur Scintilla — compatible Notepad++ 8.4+ (Scintilla 5)\n"
-                  L"Version du plugin : 2.12 (palette ISPF 3270 relevée sur terminal réel)\n\n"
-                  L"Menu : Coloration JCL, Coloration REXX, Réappliquer, Désactiver, Diagnostic.",
+                  L"Version du plugin : 2.13 (palette ISPF 3270 + transfert z/OS)\n\n"
+                  L"Menu : Coloration JCL, Coloration REXX, Envoyer vers z/OS,\n"
+                  L"Réappliquer, Désactiver, Diagnostic.",
                   L"JCL/REXX ISPF — À propos", MB_OK | MB_ICONINFORMATION);
 }
 
 static FuncItem g_funcs[] = {
     { L"Coloration JCL (ISPF)",  CmdApplyJcl,  0, false, nullptr },
     { L"Coloration REXX (ISPF)", CmdApplyRexx, 0, false, nullptr },
+    { L"Envoyer vers z/OS...",  CmdSendZosMenu, 0, false, nullptr },
     { L"Réappliquer",            CmdReapply,   0, false, nullptr },
     { L"Désactiver",             CmdDisable,   0, false, nullptr },
     { L"Diagnostic",             CmdDiagnostic, 0, false, nullptr },

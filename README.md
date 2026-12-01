@@ -225,6 +225,41 @@ Copier les 4 XML, redémarrer, puis Préférences → Sauvegarde/Auto-complétio
 cocher « Activer l'auto-complétion sur chaque entrée » (2 = 2 caractères
 recommandé). Les noms `language="..."` correspondent aux noms des UDL v1 et v2.
 
+## 3bis. Transfert du fichier courant vers un PDS z/OS (v2.13)
+
+Menu **« Envoyer vers z/OS... »** du plugin :
+
+1. Le fichier courant est **sauvegardé automatiquement** (`NPPM_SAVECURRENTFILE`,
+   NPPMSG+38 — vérifié dans `Notepad_plus_msgs.h`) ;
+2. Une fenêtre de saisie s'ouvre : **hôte z/OS, utilisateur, PDS cible, membre,
+   mot de passe** — pré-remplie avec le **dernier emplacement utilisé**
+   (mémorisé dans `%APPDATA%\JclRexxIspf\transfert.ini` ; le membre est
+   proposé depuis le nom du fichier, en majuscules, tronqué à 8 caractères,
+   caractères invalides retirés) ;
+3. « Transférer » lance le script **`zos/Transfert-Zos.ps1`** dans une console
+   PowerShell visible (progression, alertes LRECL > 80 et caractères non
+   convertibles, vérification/création du PDS) ;
+4. Le **mot de passe n'est jamais mémorisé ni passé en ligne de commande** :
+   il transite par la variable d'environnement `ZOS_PASS`, lue puis supprimée
+   par le script ; hors plugin, il est saisi à la volée (`Read-Host`).
+
+Le script (socle fourni et validé par l'utilisateur, adapté au plugin) :
+
+- FTPS explicite via **`curl.exe`** (`--ssl-reqd -k`, netrc temporaire
+  supprimé en fin de traitement — le `-k` est transitoire, faute de
+  certificat disponible sur la machine z/OS) ;
+- vérification de l'existence du PDS et **création à la demande**
+  (`SITE DSNTYPE=LIBRARY|PDS RECFM= LRECL= BLKSIZE= TRACKS=...` + `MKD`) ;
+- conversion **UTF-8 → ISO-8859-15 → EBCDIC IBM-1147**
+  (`SITE SBDATACONN=(IBM-1147,ISO8859-15)`, `SITE ENCODING=SBCS`) ;
+- nom de membre = nom de fichier en majuscules, 8 caractères max.
+
+**Installation** : copiez `zos/Transfert-Zos.ps1` **à côté de `JclRexxIspf.dll`**
+(`plugins\JclRexxIspf\`) ou dans `%APPDATA%\JclRexxIspf\`. Éditez la valeur
+par défaut de `$ZosHost` en tête de script (ou saisissez l'hôte dans la
+fenêtre du plugin — elle est mémorisée). `curl.exe` est présent d'origine sur
+Windows 10 1803+.
+
 ## 3. Points de vigilance
 
 - **`SCI_SETILEXER = 4033`** (Scintilla 5) : valeur vérifiée directement dans
