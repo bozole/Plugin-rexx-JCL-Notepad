@@ -11,6 +11,10 @@ captures d'écran réelles de HILITE et le socle du transfert FTPS proviennent
 d'une itération étroite entre l'auteur du dépôt et l'assistant IA, chaque
 règle de coloration ayant été validée directement sur un système z/OS.
 
+**Licence** : MIT (voir [LICENSE](LICENSE)) — utilisation, modification et
+redistribution libres, à vos risques et périls ; la citation du copyright est
+la seule obligation.
+
 # Notepad++ JCL / REXX — coloration syntaxique type ISPF (z/OS)
 
 Deux livrables complémentaires pour retrouver dans Notepad++ la coloration
