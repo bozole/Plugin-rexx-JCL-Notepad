@@ -107,6 +107,10 @@ static void CmdApplyJcl()  { ApplyToCurrentBuffer(LANG_JCL); }
 static void CmdSendZosMenu() { JclRexx::CmdSendZos(g_npp); }
 static void CmdApplyRexx() { ApplyToCurrentBuffer(LANG_REXX); }
 
+// Raccourci clavier de « Envoyer vers z/OS... » : Ctrl+Alt+Z (modifiable
+// dans Paramètres > Carte des raccourcis > Plugin commands).
+static ShortcutKey g_skSendZos = { true, true, false, 'Z' };
+
 static void CmdReapply() {
     HWND h = CurrentSci();
     if (!h) return;
@@ -140,7 +144,7 @@ static void CmdDiagnostic() {
                        L"\n\nMode détecté : " + modeStr + why +
                        L"\n\nExtensions reconnues :\n  JCL  : .jcl .jcls .proc\n  REXX : .rexx .rex .exec\n\n"
                        L"Si le mode est correct mais que rien ne se colore, la DLL installée est "
-                       L"probablement une ancienne version (voir À propos : v2.13 attendu).";
+                       L"probablement une ancienne version (voir À propos : v2.14 attendu).";
     ::MessageBoxW(g_npp._nppHandle, msg.c_str(),
                   L"JCL/REXX ISPF — Diagnostic", MB_OK | MB_ICONINFORMATION);
 }
@@ -149,7 +153,8 @@ static void CmdAbout() {
     ::MessageBoxW(g_npp._nppHandle,
                   L"Coloration syntaxique JCL / REXX type ISPF (z/OS TSO)\n"
                   L"Lexer conteneur Scintilla — compatible Notepad++ 8.4+ (Scintilla 5)\n"
-                  L"Version du plugin : 2.13 (palette ISPF 3270 + transfert z/OS)\n\n"
+                  L"Version du plugin : 2.14 (palette ISPF 3270 + transfert z/OS,\n"
+                  L"raccourci Ctrl+Alt+Z + bouton de barre d'outils)\n\n"
                   L"Menu : Coloration JCL, Coloration REXX, Envoyer vers z/OS,\n"
                   L"Réappliquer, Désactiver, Diagnostic.",
                   L"JCL/REXX ISPF — À propos", MB_OK | MB_ICONINFORMATION);
@@ -158,7 +163,7 @@ static void CmdAbout() {
 static FuncItem g_funcs[] = {
     { L"Coloration JCL (ISPF)",  CmdApplyJcl,  0, false, nullptr },
     { L"Coloration REXX (ISPF)", CmdApplyRexx, 0, false, nullptr },
-    { L"Envoyer vers z/OS...",  CmdSendZosMenu, 0, false, nullptr },
+    { L"Envoyer vers z/OS...",  CmdSendZosMenu, 0, false, &g_skSendZos },
     { L"Réappliquer",            CmdReapply,   0, false, nullptr },
     { L"Désactiver",             CmdDisable,   0, false, nullptr },
     { L"Diagnostic",             CmdDiagnostic, 0, false, nullptr },
@@ -233,6 +238,11 @@ extern "C" __declspec(dllexport) void beNotified(SCNotification *scn) {
     }
     if (scn->nmhdr.code == NPPN_READY) {
         OnBufferActivated(CurrentBufferId());
+        return;
+    }
+    if (scn->nmhdr.code == NPPN_TBMODIFICATION) {
+        // Bouton « Envoyer vers z/OS » dans la barre d'outils (index 2).
+        JclRexx::AddToolbarIcon(g_npp, g_funcs[2]._cmdID);
         return;
     }
     if (scn->nmhdr.code == NPPN_FILESAVED) {

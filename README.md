@@ -225,16 +225,24 @@ Copier les 4 XML, redémarrer, puis Préférences → Sauvegarde/Auto-complétio
 cocher « Activer l'auto-complétion sur chaque entrée » (2 = 2 caractères
 recommandé). Les noms `language="..."` correspondent aux noms des UDL v1 et v2.
 
-## 3bis. Transfert du fichier courant vers un PDS z/OS (v2.13)
+## 3bis. Transfert du fichier courant vers un PDS z/OS (v2.14)
 
-Menu **« Envoyer vers z/OS... »** du plugin :
+Trois moyens de lancer le transfert :
+
+- le menu **Plugins > JCL/REXX ISPF > « Envoyer vers z/OS... »** ;
+- le **bouton de barre d'outils** (icône flèche bleu nuit, à côté des boutons
+  enregistrer/imprimer — variante claire et mode sombre) ;
+- le **raccourci clavier Ctrl+Alt+Z** (modifiable dans Paramètres > Carte des
+  raccourcis > Plugin commands).
+
+Ensuite :
 
 1. Le fichier courant est **sauvegardé automatiquement** (`NPPM_SAVECURRENTFILE`,
    NPPMSG+38 — vérifié dans `Notepad_plus_msgs.h`) ;
 2. Une fenêtre de saisie s'ouvre (construite par `CreateWindowExW`, centrée sur
-   Notepad++, navigation Tab/Entrée/Échap prise en charge) : **hôte z/OS,
-   utilisateur, PDS cible, membre, mot de passe** — pré-remplie avec le
-   **dernier emplacement utilisé** (mémorisé dans
+   Notepad++, navigation Tab/Entrée/Échap prise en charge) : **Hôte z/OS,
+   Nom d'utilisateur, PDS cible, Nom membre, Mot de passe** — pré-remplie avec
+   le **dernier emplacement utilisé** (mémorisé dans
    `%APPDATA%\JclRexxIspf\transfert.ini` ; le membre est proposé depuis le nom
    du fichier, en majuscules, tronqué à 8 caractères, caractères invalides
    retirés) ;

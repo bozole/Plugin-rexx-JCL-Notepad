@@ -207,12 +207,17 @@ LRESULT CALLBACK TransferWndProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
                                    CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
                                    DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
         ::SetPropW(h, L"JclRexxFont", font); // libéré dans WM_DESTROY
+        HFONT bold = ::CreateFontW(-15, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+                                   DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                                   CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+                                   DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+        ::SetPropW(h, L"JclRexxFontBold", bold);
 
-        const int lx = 12, lw = 100, ex = 120, ew = 180, eh = 22;
-        const int ys[5] = { 12, 42, 72, 102, 132 };
+        const int lx = 12, lw = 110, ex = 130, ew = 178, eh = 22;
+        const int ys[5] = { 56, 86, 116, 146, 176 }; // sous le bandeau de titre (44 px)
         const wchar_t *labels[5] = {
-            L"Hôte z/OS :", L"Utilisateur :", L"PDS cible :",
-            L"Membre :", L"Mot de passe :"
+            L"Hôte z/OS :", L"Nom d'utilisateur :", L"PDS cible :",
+            L"Nom membre :", L"Mot de passe :"
         };
         const int ids[5] = { IDC_HOST, IDC_USER, IDC_PDS, IDC_MEMBER, IDC_PASS };
         for (int i = 0; i < 5; ++i) {
@@ -224,9 +229,9 @@ LRESULT CALLBACK TransferWndProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
                        ex, ys[i], ew, eh, font);
         }
         AddControl(h, L"BUTTON", WS_TABSTOP | BS_DEFPUSHBUTTON, 0, L"Transférer",
-                   IDOK, 120, 165, 90, 26, font);
+                   IDOK, 130, 208, 88, 26, font);
         AddControl(h, L"BUTTON", WS_TABSTOP | BS_PUSHBUTTON, 0, L"Annuler",
-                   IDCANCEL, 218, 165, 90, 26, font);
+                   IDCANCEL, 226, 208, 88, 26, font);
         return 0;
     }
     case WM_COMMAND:
@@ -240,12 +245,42 @@ LRESULT CALLBACK TransferWndProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
             return 0;
         }
         break;
+    case WM_ERASEBKGND: {
+        // Fond clair + bandeau de titre bleu nuit + liseré accent (sobre).
+        HDC hdc = reinterpret_cast<HDC>(w);
+        RECT rc{};
+        ::GetClientRect(h, &rc);
+        HBRUSH bg = ::CreateSolidBrush(RGB(243, 244, 246));
+        ::FillRect(hdc, &rc, bg);
+        ::DeleteObject(bg);
+        RECT hdr{0, 0, rc.right, 44};
+        HBRUSH hb = ::CreateSolidBrush(RGB(21, 45, 78)); // bleu nuit
+        ::FillRect(hdc, &hdr, hb);
+        ::DeleteObject(hb);
+        RECT ln{0, 44, rc.right, 47};
+        HBRUSH ab = ::CreateSolidBrush(RGB(0, 120, 212)); // liseré bleu clair
+        ::FillRect(hdc, &ln, ab);
+        ::DeleteObject(ab);
+        HFONT bold = static_cast<HFONT>(::GetPropW(h, L"JclRexxFontBold"));
+        HFONT reg = static_cast<HFONT>(::GetPropW(h, L"JclRexxFont"));
+        HGDIOBJ old = ::SelectObject(hdc, bold ? bold : reg);
+        ::SetBkMode(hdc, TRANSPARENT);
+        ::SetTextColor(hdc, RGB(255, 255, 255));
+        ::TextOutW(hdc, 12, 9, L"Envoi vers z/OS", 15);
+        ::SelectObject(hdc, reg);
+        ::SetTextColor(hdc, RGB(178, 200, 224));
+        ::TextOutW(hdc, 12, 27, L"Transfert du fichier courant vers un PDS", 40);
+        ::SelectObject(hdc, old);
+        return 1;
+    }
     case WM_CLOSE:
         if (ctx) { ctx->result = IDCANCEL; ::DestroyWindow(h); }
         return 0;
     case WM_DESTROY: {
         HANDLE font = ::GetPropW(h, L"JclRexxFont");
         if (font) { ::RemovePropW(h, L"JclRexxFont"); ::DeleteObject(font); }
+        HANDLE bold = ::GetPropW(h, L"JclRexxFontBold");
+        if (bold) { ::RemovePropW(h, L"JclRexxFontBold"); ::DeleteObject(bold); }
         if (ctx) ctx->done = true;
         return 0;
     }
@@ -274,10 +309,17 @@ int RunTransferDialog(HWND owner, DialogCtx *ctx) {
         if (!::RegisterClassExW(&wc)) return 0;
     }
 
+    // Dimension exacte : zone client 320x250 (bandeau 44 px + 5 champs +
+    // boutons), convertie en taille de fenêtre par AdjustWindowRect.
+    DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
+    RECT rc{0, 0, 320, 250};
+    ::AdjustWindowRect(&rc, style, FALSE);
+    int w = static_cast<int>(rc.right - rc.left);
+    int hh = static_cast<int>(rc.bottom - rc.top);
+
     // Centrage sur la fenêtre de Notepad++.
     HWND h = nullptr;
     RECT ro{};
-    int w = 320, hh = 230;
     int x = CW_USEDEFAULT, y = CW_USEDEFAULT;
     if (owner && ::GetWindowRect(owner, &ro)) {
         x = static_cast<int>(ro.left) + ((ro.right - ro.left) - w) / 2;
@@ -285,9 +327,8 @@ int RunTransferDialog(HWND owner, DialogCtx *ctx) {
         if (x < 0) x = 0;
         if (y < 0) y = 0;
     }
-    h = ::CreateWindowExW(0, kWndClass, L"Envoyer vers z/OS",
-                          WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
-                          x, y, w, hh, owner, nullptr, hInst, ctx);
+    h = ::CreateWindowExW(0, kWndClass, L"Envoi vers z/OS",
+                          style, x, y, w, hh, owner, nullptr, hInst, ctx);
     if (!h) return 0;
 
     // Pré-remplissage + focus sur le premier champ vide.
@@ -319,6 +360,75 @@ int RunTransferDialog(HWND owner, DialogCtx *ctx) {
 }
 
 } // namespace
+
+// --- Bouton de barre d'outils ------------------------------------------------
+// Icône 16x16 dessinée en mémoire : carré arrondi bleu nuit + flèche blanche
+// vers le haut (upload). Variante mode sombre : flèche claire sur fond
+// transparent. Les objets GDI restent la propriété de la DLL (N++ les garde).
+
+// Remplit un carré arrondi [2..13]x[2..13] (coins amputés de 2 px).
+static void DrawRoundedSquare(DWORD *px, DWORD color) {
+    for (int y = 2; y <= 13; ++y)
+        for (int x = 2; x <= 13; ++x) {
+            bool corner = ((x < 4 || x > 11) && (y < 4 || y > 11));
+            if (!corner) px[x + y * 16] = color;
+        }
+}
+
+// Flèche vers le haut : pointe en (8,3), fût 4 px de large.
+static void DrawUpArrow(DWORD *px, DWORD color) {
+    for (int y = 3; y <= 6; ++y)
+        for (int x = 8 - (y - 2); x <= 8 + (y - 2); ++x) px[x + y * 16] = color;
+    for (int y = 7; y <= 12; ++y)
+        for (int x = 6; x <= 9; ++x) px[x + y * 16] = color;
+}
+
+static HBITMAP MakeIconBitmap(DWORD bg, DWORD arrow) {
+    BITMAPINFO bi{};
+    bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bi.bmiHeader.biWidth = 16;
+    bi.bmiHeader.biHeight = -16; // top-down
+    bi.bmiHeader.biPlanes = 1;
+    bi.bmiHeader.biBitCount = 32;
+    bi.bmiHeader.biCompression = BI_RGB;
+    void *bits = nullptr;
+    HBITMAP bmp = ::CreateDIBSection(nullptr, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+    if (!bmp || !bits) return bmp;
+    DWORD *px = static_cast<DWORD *>(bits);
+    // BGRA (valeur DWORD little-endian = 0xAABBGGRR).
+    for (int i = 0; i < 256; ++i) px[i] = 0x00000000; // transparent hors forme
+    if (bg) DrawRoundedSquare(px, bg);
+    DrawUpArrow(px, arrow);
+    return bmp;
+}
+
+static HICON IconFromBitmap(HBITMAP color) {
+    HBITMAP mask = ::CreateBitmap(16, 16, 1, 1, nullptr); // masque tout opaque
+    ICONINFO ii{};
+    ii.fIcon = TRUE;
+    ii.hbmMask = mask;
+    ii.hbmColor = color;
+    HICON icon = ::CreateIconIndirect(&ii);
+    if (mask) ::DeleteObject(mask);
+    return icon;
+}
+
+void AddToolbarIcon(const NppData &npp, int cmdId) {
+    if (!npp._nppHandle || cmdId <= 0) return;
+    // Fond clair : carré bleu nuit + flèche blanche.
+    HBITMAP bmp = MakeIconBitmap(0xFF5D3617 /*BGRA = RGB(23,54,93)*/, 0xFFFFFFFF);
+    HICON icon = IconFromBitmap(bmp);
+    // Mode sombre : fond transparent, flèche gris clair.
+    HBITMAP bmpDark = MakeIconBitmap(0x00000000, 0xFFE0E0E0);
+    HICON iconDark = IconFromBitmap(bmpDark);
+    if (!bmp || !icon || !bmpDark || !iconDark) return;
+    toolbarIconsWithDarkMode ti{};
+    ti.hToolbarBmp = bmp;
+    ti.hToolbarIcon = icon;
+    ti.hToolbarIconDarkMode = iconDark;
+    ::SendMessage(npp._nppHandle, NPPM_ADDTOOLBARICON_FORDARKMODE,
+                  static_cast<WPARAM>(cmdId), reinterpret_cast<LPARAM>(&ti));
+}
 
 void CmdSendZos(const NppData &npp) {
     LogStep(L"entree CmdSendZos");

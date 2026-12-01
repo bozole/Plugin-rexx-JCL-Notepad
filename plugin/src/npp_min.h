@@ -18,8 +18,18 @@
 
 #define NPPN_FIRST 1000
 #define NPPN_READY (NPPN_FIRST + 1)
+#define NPPN_TBMODIFICATION (NPPN_FIRST + 2) // icônes de barre d'outils enregistrables
 #define NPPN_FILESAVED (NPPN_FIRST + 8)
 #define NPPN_BUFFERACTIVATED (NPPN_FIRST + 10)
+
+// Ajout d'un bouton de barre d'outils (supporte le mode sombre) —
+// vérifié dans Notepad_plus_msgs.h (NPPMSG + 101).
+#define NPPM_ADDTOOLBARICON_FORDARKMODE (NPPMSG + 101)
+struct toolbarIconsWithDarkMode {
+    HBITMAP hToolbarBmp;
+    HICON hToolbarIcon;
+    HICON hToolbarIconDarkMode;
+};
 
 struct NppData {
     HWND _nppHandle;
