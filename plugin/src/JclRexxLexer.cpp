@@ -54,6 +54,9 @@ constexpr COLORREF C_INSTREAM = 0xFF8080; // bleu #8080FF : données instream (c
 constexpr COLORREF C_LABEL    = 0x00FF00; // vert : labels (comme le texte standard)
 constexpr COLORREF C_BUILTIN  = 0x0000FF; // rouge : fonctions built-in et variables spéciales (rc...)
 constexpr COLORREF C_OPERATOR = 0x00FFFF; // jaune : opérateurs = + - > < : (non gras)
+// Lignes de marge verticales (limites de colonnes z/OS) :
+constexpr COLORREF C_EDGE = 0x006060;   // teal sombre : limite principale
+constexpr COLORREF C_EDGE_DIM = 0x404040; // gris sombre : limite secondaire
 
 inline LRESULT S(HWND h, UINT m, WPARAM w = 0, LPARAM l = 0) {
     return ::SendMessage(h, m, w, l);
@@ -641,10 +644,41 @@ void ResetViewColours(HWND hSci) {
     S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, 0);
     S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_SELECTION_BACK, 0);
     S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_SELECTION_INACTIVE_BACK, 0);
+    // Retirer les lignes de marge posees par le plugin (les lignes de marge
+    // configurees dans les preferences Notepad++ seraient restaurees au
+    // prochain changement de style de N++).
+    S(hSci, SCI_MULTIEDGECLEARALL, 0, 0);
+    S(hSci, SCI_SETEDGEMODE, EDGE_NONE, 0);
+}
+
+void ApplyEdges(HWND hSci, LangMode mode) {
+    // Lignes de marge verticales symbolisant les limites de colonnes z/OS.
+    // L'edge column Scintilla est 0-based : la valeur 72 trace la ligne au
+    // debut de la 73e colonne (1-based), apres 72 caracteres.
+    //   JCL  : une ligne a la colonne 73 (la 72e = continuation, au-dela
+    //          non interprete ; LRECL 80, 8 dernieres colonnes reservees) ;
+    //   REXX : une ligne a la colonne 73 et une a la colonne 248 (LRECL
+    //          255, 8 derniers caracteres reserves).
+    // Scintilla ne sait tracer que des lignes pleines (pas de pointilles) :
+    // les deux limites REXX sont distinguees par la couleur (gris sombre
+    // pour la 73e, teal sombre pour la 248e).
+    if (mode == LANG_JCL) {
+        S(hSci, SCI_MULTIEDGECLEARALL, 0, 0);
+        S(hSci, SCI_SETEDGEMODE, EDGE_LINE, 0);
+        S(hSci, SCI_SETEDGECOLUMN, 72, 0);
+        S(hSci, SCI_SETEDGECOLOUR, C_EDGE, 0);
+    } else if (mode == LANG_REXX) {
+        S(hSci, SCI_MULTIEDGECLEARALL, 0, 0);
+        S(hSci, SCI_SETEDGEMODE, EDGE_MULTILINE, 0);
+        S(hSci, SCI_MULTIEDGEADDLINE, 72, C_EDGE_DIM);
+        S(hSci, SCI_MULTIEDGEADDLINE, 247, C_EDGE);
+    } else {
+        S(hSci, SCI_MULTIEDGECLEARALL, 0, 0);
+        S(hSci, SCI_SETEDGEMODE, EDGE_NONE, 0);
+    }
 }
 
 void ApplyStyles(HWND hSci, LangMode mode) {
-    (void)mode;
     S(hSci, SCI_SETCODEPAGE, SC_CP_UTF8);
     S(hSci, SCI_SETIDLESTYLING, SC_IDLESTYLING_ALL);
     ApplyCaret(hSci);
@@ -677,6 +711,7 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     DefineStyle(hSci, S_LABEL, C_LABEL, true, false);
     DefineStyle(hSci, S_BUILTIN, C_BUILTIN, false, false);
     DefineStyle(hSci, S_OPERATOR, C_OPERATOR, false, false);
+    ApplyEdges(hSci, mode);
 }
 
 void StyleRange(HWND hSci, Sci_Position start, Sci_Position end, LangMode mode) {

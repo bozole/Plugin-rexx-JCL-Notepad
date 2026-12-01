@@ -65,6 +65,18 @@ typedef intptr_t Sci_Position;
 #define SCI_SETIDLESTYLING 2692
 #define SCI_SETILEXER 4033
 
+// Lignes de marge verticales (edge lines). Valeurs verifiees dans le
+// Scintilla.h officiel (miroir github.com/mirror/scintilla) :
+#define EDGE_NONE 0
+#define EDGE_LINE 1
+#define EDGE_BACKGROUND 2
+#define EDGE_MULTILINE 3
+#define SCI_SETEDGECOLUMN 2361
+#define SCI_SETEDGEMODE 2363
+#define SCI_SETEDGECOLOUR 2365
+#define SCI_MULTIEDGEADDLINE 2694
+#define SCI_MULTIEDGECLEARALL 2695
+
 // Éléments (API Scintilla 5, prioritaire sur les anciens SCI_SETCARE*)
 // Valeurs vérifiées dans Scintilla.h officiel (dépôt notepad-plus-plus) :
 // 2753=set, 2754=get, 2755=reset
