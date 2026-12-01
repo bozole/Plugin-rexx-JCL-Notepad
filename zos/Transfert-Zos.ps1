@@ -51,7 +51,12 @@ if ([string]::IsNullOrWhiteSpace($ZosPin)) { $ZosPin = $env:ZOS_PIN }
 #     sinon -k (certificat non verifie, solution transitoire).
 $CurlTls = @('--tlsv1.2', '-k')
 if (-not [string]::IsNullOrWhiteSpace($ZosPin)) {
-    $CurlTls = @('--tlsv1.2', '-k', '--pinnedpubkey', "sha256//$ZosPin")
+    # Accepter une valeur avec ou sans prefixe sha256// : si la variable a ete
+    # posee complete (cas d'un setx ZOS_PIN sha256//XXX...), retirer le prefixe
+    # existant avant de le reconstruire, sinon curl recoit sha256//sha256//XXX
+    # et rejette l'empreinte (erreur 90) alors que l'empreinte est correcte.
+    $pin = ($ZosPin -replace '^sha256//', '')
+    $CurlTls = @('--tlsv1.2', '-k', '--pinnedpubkey', "sha256//$pin")
     Write-Host "[INFO] Empreinte de cle publique du serveur activee (complement de -k)." -ForegroundColor DarkGray
 }
 
