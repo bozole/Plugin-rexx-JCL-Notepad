@@ -153,9 +153,13 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   **données instream JCL en bleu** (#8080FF), `/*` de fin d'instream en vert,
   JCL conditionnel : `IF`/`THEN`/`ELSE`/`ELSEIF`/`ENDIF` tous **rouge**
   (calibration v2.7 sur captures z/OS). Variables symboliques JCL : le `&` est
-  **jaune** (ponctuation) et le nom **vert** — jamais rose. **Champ commentaire
-  JCL** (texte après le premier blanc suivant les opérandes, hors guillemets) :
-  turquoise, comme les captures z/OS (annotations `(1)(2)(3)(4)`).
+  **jaune** (ponctuation) et le nom **vert** — jamais rose.
+- **Champ commentaire JCL (précision v2.8, retour utilisateur)** : seul le
+  **mot-clé `COMMENT`** (premier mot du champ, casse indifférente, `:` collé
+  toléré) fait passer la suite de la ligne en **turquoise** — le mot `COMMENT`
+  lui-même compris — et **uniquement jusqu'à la fin de la ligne courante** :
+  la ligne suivante repart en mode non commenté. Tout autre texte après les
+  opérandes reste stylé normalement (vert).
 - **Fin d'instream sans DLM (v2.7)** : le bloc instream après `DD *` se termine
   non seulement à la carte `/*`, mais aussi à toute carte `//` (capture Ex1 :
   `//SYSUT2 DD SYSOUT=A` est re-colorée en JCL normal).
@@ -164,8 +168,8 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   sont bleues (même un pseudo-JCL `//...` ou un `/*` — sur `DD DATA`, `/*` est
   une donnée, pas un délimiteur) ; après la carte délimiteur, la coloration JCL
   normale reprend.
-- Le **plugin v2.7** applique la même palette (voir « à propos » : « Version du
-  plugin : 2.7 »).
+- Le **plugin v2.8** applique la même palette (voir « à propos » : « Version du
+  plugin : 2.8 »).
 - **Coloration en temps réel** : le plugin recolore à chaque frappe/collage/
   suppression via `SCN_MODIFIED` (plus de délai jusqu'à l'appui sur Entrée).
 - **Chaîne non refermée** : en REXX, un guillemet laissé ouvert maintient la

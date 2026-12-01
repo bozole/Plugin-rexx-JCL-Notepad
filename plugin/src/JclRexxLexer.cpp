@@ -173,17 +173,23 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             continue;
         }
         if (c == ' ' || c == '\t') {
-            // Champ commentaire JCL : après la fin du champ opérandes (premier
-            // blanc suivant du contenu, hors guillemets), le reste de la ligne
-            // est un commentaire (turquoise, cf. captures z/OS : "COMMENT:
-            // EXECUTION Command", annotations (2)(3)(4) en fin de ligne).
+            // Champ commentaire JCL (retour utilisateur z/OS, v2.8) : seul le
+            // mot-clé COMMENT (premier mot du champ, casse indifférente, un
+            // ':' collé toléré) fait passer la suite de la ligne en commentaire
+            // (turquoise) — et UNIQUEMENT jusqu'à la fin de la ligne courante :
+            // la ligne suivante repart en mode normal. Tout autre texte après
+            // les opérandes reste stylé normalement (non commenté).
             if (hadOperand) {
                 Sci_Position k = i;
                 while (k < n && (t[k] == ' ' || t[k] == '\t')) ++k;
-                if (k < n) {
-                    flush(i);
-                    st.Run(i, n - i, S_COMMENT);
-                    return;
+                if (k < n && (t[k] == 'C' || t[k] == 'c')) {
+                    Sci_Position w = k;
+                    while (w < n && IsAlnum(t[w])) ++w;
+                    if (w - k == 7 && EqI(t.substr(static_cast<size_t>(k), 7), "COMMENT")) {
+                        flush(i);
+                        st.Run(i, n - i, S_COMMENT);
+                        return;
+                    }
                 }
             }
             ++i;
