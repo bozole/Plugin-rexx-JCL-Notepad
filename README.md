@@ -276,11 +276,16 @@ Le script (socle fourni et validé par l'utilisateur, adapté au plugin) :
 - FTPS explicite via **`curl.exe`** (`--ssl-reqd`, TLS 1.2 minimum, netrc
   temporaire protégé par ACL et supprimé en `finally` même en cas d'erreur
   ou d'interruption) ;
-- **durcissement TLS optionnel mais recommandé** : passez l'empreinte SHA256
-  de la clé publique du serveur (`-ZosPin` ou variable d'environnement
-  `ZOS_PIN`) pour remplacer `-k` par `--pinnedpubkey` — le serveur est alors
-  **vérifié cryptographiquement sans avoir besoin d'un certificat de CA**
-  installé (procédure de calcul documentée en tête du script) ;
+- **durcissement TLS optionnel** : passez l'empreinte SHA256 de la clé
+  publique du serveur (`-ZosPin` ou variable d'environnement `ZOS_PIN`) pour
+  que curl **identifie cryptographiquement le serveur**, en complément de
+  `-k` (procédure de calcul documentée en tête du script). NB : sous Windows,
+  curl utilise schannel et l'empreinte **s'ajoute** à la vérification
+  classique, elle ne la remplace pas — pour une vérification complète sans
+  `-k`, exportez le certificat racine présenté par le serveur depuis une
+  poignée de main (`openssl s_client -showcerts`) et installez-le par
+  utilisateur (`certutil -user -addstore Root racine.cer`), avec l'accord de
+  votre équipe sécurité ;
 - vérification de l'existence du PDS et **création à la demande**
   (`SITE DSNTYPE=LIBRARY|PDS RECFM= LRECL= BLKSIZE= TRACKS=...` + `MKD`) ;
 - conversion **UTF-8 → ISO-8859-15 → EBCDIC IBM-1147**

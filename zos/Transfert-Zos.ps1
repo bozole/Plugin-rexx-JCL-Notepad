@@ -21,10 +21,24 @@ param (
     [Parameter(Mandatory=$false)] [string]$ZosPin
 )
 
-# Emprunteure de cle publique TLS (SHA256 base64) du serveur z/OS.
-# Si renseignee (-ZosPin ou variable d'env ZOS_PIN), curl verifie l'identite
-# du serveur SANS avoir besoin d'un certificat de CA installe (remplace -k).
-# Calcul possible une fois pour toutes (sur une machine avec openssl) :
+# Empreinte de cle publique TLS (SHA256 base64) du serveur z/OS.
+# Si renseignee (-ZosPin ou variable d'env ZOS_PIN), curl identifie le serveur
+# par cette empreinte, EN COMPLEMENT de -k : sous Windows, curl utilise le
+# moteur schannel et --pinnedpubkey NE REMPLACE PAS la verification de la
+# chaine de certificats contre le magasin Windows (sinon erreur 60
+# SEC_E_UNTRUSTED_ROOT). On garde donc -k et on ajoute l'empreinte.
+#
+# Verification COMPLETE (sans -k) possible sans toucher a la machine z/OS :
+# le serveur envoie sa chaine lors du TLS ; on peut exporter le certificat
+# racine depuis la poignee de main (machine linux de confiance) :
+#   openssl s_client -connect HOTE:21 -starttls ftp -showcerts </dev/null \
+#     2>/dev/null | tee chaine.txt   (dernier bloc CERTIFICATE = racine)
+# puis l'installer pour l'utilisateur Windows (sans droits admin) :
+#   certutil -user -addstore Root racine.cer
+# Dans ce cas, avec IT au courant (cela fait confiance a cette CA interne
+# pour la session Windows de l'utilisateur).
+#
+# Calcul de l'empreinte une fois pour toutes (machine linux) :
 #   openssl s_client -connect HOTE:21 -starttls ftp </dev/null 2>/dev/null \
 #     | openssl x509 -pubkey -noout \
 #     | openssl pkey -pubin -outform DER \
@@ -37,8 +51,8 @@ if ([string]::IsNullOrWhiteSpace($ZosPin)) { $ZosPin = $env:ZOS_PIN }
 #     sinon -k (certificat non verifie, solution transitoire).
 $CurlTls = @('--tlsv1.2', '-k')
 if (-not [string]::IsNullOrWhiteSpace($ZosPin)) {
-    $CurlTls = @('--tlsv1.2', '--pinnedpubkey', "sha256//$ZosPin")
-    Write-Host "[INFO] Verification TLS par empreinte de cle publique activee." -ForegroundColor DarkGray
+    $CurlTls = @('--tlsv1.2', '-k', '--pinnedpubkey', "sha256//$ZosPin")
+    Write-Host "[INFO] Empreinte de cle publique du serveur activee (complement de -k)." -ForegroundColor DarkGray
 }
 
 # Toutes les sorties du script passent par ici : la console (ouverte par le
