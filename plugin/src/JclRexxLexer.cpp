@@ -8,6 +8,7 @@
 #include "JclRexxLexer.h"
 
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -20,13 +21,15 @@ constexpr int S_OPERAND  = 43;
 constexpr int S_STRING   = 44;
 constexpr int S_NUMBER   = 45;
 constexpr int S_INSTREAM = 46;
-constexpr int S_SYMBOLIC = 47;
-constexpr int S_LABEL    = 48;
+constexpr int S_LABEL    = 48; // 47 (S_SYMBOLIC) supprimé : « & » jaune + nom vert (captures z/OS)
 constexpr int S_BUILTIN  = 49;
 constexpr int S_OPERATOR = 50;
 
 constexpr int JCL_INSTREAM = 1;
 constexpr int JCL_OPENSTR  = 2;
+constexpr int JCL_DLM      = 4; // bloc instream à délimiteur personnalisé (DLM=xx)
+constexpr int JCL_DATA     = 8; // DD DATA (le /* y est une donnée, pas un délimiteur)
+constexpr int JCL_DLMID_SHIFT = 8; // bits 8-15 : identifiant du délimiteur (registre par vue)
 
 // État REXX : bits 0-7 = profondeur de commentaires /* ... */ imbriqués,
 // bit 8 = chaîne ouverte (guillemet non refermé : la couleur « chaîne » se
@@ -47,7 +50,7 @@ constexpr COLORREF C_OPERAND  = 0x00FF00; // vert : opérandes
 constexpr COLORREF C_STRING   = 0xFFFFFF; // blanc : chaînes
 constexpr COLORREF C_NUMBER   = 0x00FF00; // vert : constantes numériques
 constexpr COLORREF C_INSTREAM = 0xFF8080; // bleu #8080FF : données instream (capture JCL réelle)
-constexpr COLORREF C_SYMBOLIC = 0xFF00FF; // rose 3270 : variables symboliques JCL (pas de capture, provisoire)
+// (C_SYMBOLIC rose supprimé en v2.7 : « & » jaune + nom vert, confirmé captures z/OS)
 constexpr COLORREF C_LABEL    = 0x00FF00; // vert : labels (comme le texte standard)
 constexpr COLORREF C_BUILTIN  = 0x0000FF; // rouge : fonctions built-in et variables spéciales (rc...)
 constexpr COLORREF C_OPERATOR = 0x00FFFF; // jaune : opérateurs = + - > < : (non gras)
@@ -98,9 +101,9 @@ std::string GetLineText(HWND h, Sci_Position line) {
 // ---------------------------------------------------------------------------
 
 const char *const kJclVerbs[] = {
-    // ELSE/ELSEIF/ENDIF volontairement absents : ISPF HILITE les affiche en
-    // couleur standard (vert), contrairement à IF/THEN (rouge).
-    "JOB", "EXEC", "DD", "PROC", "PEND", "SET", "IF",
+    // ELSE/ELSEIF/ENDIF rouges comme IF/THEN (confirmé par capture z/OS Ex4,
+    // la v2.3 les avait passés en vert sur une lecture erronée d'une capture).
+    "JOB", "EXEC", "DD", "PROC", "PEND", "SET", "IF", "ELSE", "ELSEIF", "ENDIF",
     "INCLUDE", "JCLLIB", "OUTPUT", "CNTL", "ENDCNTL", "EXPORT", "XMIT", "COMMAND", nullptr
 };
 
@@ -108,6 +111,27 @@ bool IsJclVerb(const std::string &w) {
     for (int i = 0; kJclVerbs[i]; ++i)
         if (EqI(w, kJclVerbs[i])) return true;
     return false;
+}
+
+// Registre des délimiteurs DLM= par vue Scintilla : l'état inter-lignes ne
+// transportant qu'un entier, chaque délimiteur reçoit un identifiant 1-254
+// stocké dans les bits 8-15 du line state.
+std::map<HWND, std::vector<std::string>> g_dlmReg;
+
+int RegisterDlm(HWND h, const std::string &d) {
+    auto &v = g_dlmReg[h];
+    for (size_t i = 0; i < v.size(); ++i)
+        if (v[i] == d) return static_cast<int>(i) + 1;
+    if (v.size() >= 254) return 0;
+    v.push_back(d);
+    return static_cast<int>(v.size());
+}
+
+std::string LookupDlm(HWND h, int id) {
+    auto it = g_dlmReg.find(h);
+    if (it == g_dlmReg.end() || id <= 0 || id > static_cast<int>(it->second.size()))
+        return std::string();
+    return it->second[static_cast<size_t>(id) - 1];
 }
 
 Sci_Position ScanJclStringOpen(const std::string &t, Sci_Position pos, bool &closed) {
@@ -128,6 +152,7 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
     const Sci_Position n = static_cast<Sci_Position>(t.size());
     bool inString = (state & JCL_OPENSTR) != 0;
     Sci_Position runStart = i;
+    bool hadOperand = false;
 
     auto flush = [&](Sci_Position p) {
         if (p > runStart) st.Run(runStart, p - runStart, S_OPERAND);
@@ -141,12 +166,29 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             flush(i);
             st.Run(i, e - i, S_STRING);
             runStart = i = e;
+            hadOperand = true;
             if (!closed) { state |= JCL_OPENSTR; return; }
             state &= ~JCL_OPENSTR;
             inString = false;
             continue;
         }
-        if (c == ' ' || c == '\t') { ++i; continue; }
+        if (c == ' ' || c == '\t') {
+            // Champ commentaire JCL : après la fin du champ opérandes (premier
+            // blanc suivant du contenu, hors guillemets), le reste de la ligne
+            // est un commentaire (turquoise, cf. captures z/OS : "COMMENT:
+            // EXECUTION Command", annotations (2)(3)(4) en fin de ligne).
+            if (hadOperand) {
+                Sci_Position k = i;
+                while (k < n && (t[k] == ' ' || t[k] == '\t')) ++k;
+                if (k < n) {
+                    flush(i);
+                    st.Run(i, n - i, S_COMMENT);
+                    return;
+                }
+            }
+            ++i;
+            continue;
+        }
         if (c == '\'') {
             bool closed = false;
             Sci_Position e = ScanJclStringOpen(t, i + 1, closed);
@@ -154,15 +196,20 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             flush(i);
             st.Run(i, end - i, S_STRING);
             runStart = i = end;
+            hadOperand = true;
             if (!closed) { state |= JCL_OPENSTR; return; }
             continue;
         }
         if (c == '&') {
             Sci_Position j = i + 1;
-            while (j < n && (IsAlnum(t[j]) || IsNat(t[j]))) ++j;
+            while (j < n && (IsAlnum(t[j]) || IsNat(t[j]) || t[j] == '#')) ++j;
+            // ISPF HILITE (captures Ex2/Ex4) : le « & » est jaune (ponctuation)
+            // et le nom de la variable symbolique reste vert — jamais rose.
             flush(i);
-            st.Run(i, j - i, S_SYMBOLIC);
+            st.Run(i, 1, S_OPERATOR);
+            if (j > i + 1) st.Run(i + 1, j - i - 1, S_OPERAND);
             runStart = i = j;
+            hadOperand = true;
             continue;
         }
         if (IsDigit(c)) {
@@ -171,6 +218,7 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             flush(i);
             st.Run(i, j - i, S_NUMBER);
             runStart = i = j;
+            hadOperand = true;
             continue;
         }
         if (IsAlnum(c)) {
@@ -182,12 +230,14 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
             flush(i);
             st.Run(i, j - i, stl);
             runStart = i = j;
+            hadOperand = true;
             continue;
         }
         if (c == '(' || c == ')' || c == ',' || c == '=') {
             flush(i);
             st.Run(i, 1, S_OPERATOR);
             runStart = ++i;
+            hadOperand = true;
             continue;
         }
         ++i;
@@ -198,7 +248,7 @@ void StyleJclOperands(const Styler &st, const std::string &t, Sci_Position i, in
 void StyleJclStatement(const Styler &st, const std::string &t, int &state) {
     const Sci_Position n = static_cast<Sci_Position>(t.size());
     st.Run(0, 2, S_OPERAND);
-    state &= ~JCL_OPENSTR;
+    state &= ~(JCL_OPENSTR | JCL_DLM | JCL_DATA | 0xFF00);
 
     Sci_Position i = 2;
     while (i < n && t[i] == ' ') ++i;
@@ -241,13 +291,54 @@ void StyleJclStatement(const Styler &st, const std::string &t, int &state) {
     if (EqI(verb, "DD") && operandStart < n) {
         Sci_Position p = operandStart;
         while (p < n && t[p] == ' ') ++p;
+        bool ddStar = false, ddData = false;
         if (p < n && t[p] == '*') {
-            state |= JCL_INSTREAM;
+            ddStar = true;
         } else {
             Sci_Position q = p;
             while (q < n && t[q] != ' ') ++q;
-            if (EqI(t.substr(static_cast<size_t>(p), static_cast<size_t>(q - p)), "DATA"))
-                state |= JCL_INSTREAM;
+            // Le champ opérandes est un token unique : "DATA", "DATA,DLM=xx",
+            // "*"... Comparer jusqu'à la virgule pour reconnaître DD DATA.
+            std::string tok = t.substr(static_cast<size_t>(p), static_cast<size_t>(q - p));
+            std::string head = tok.substr(0, tok.find(','));
+            ddData = EqI(head, "DATA");
+        }
+        if (ddStar || ddData) {
+            state |= JCL_INSTREAM;
+            // DLM=xx (captures z/OS Ex2/Ex3) : délimiteur personnalisé. Le bloc
+            // se termine à la ligne égale au délimiteur ; sur DD DATA, « /* »
+            // est une donnée, sur DD * il termine aussi le bloc.
+            Sci_Position k = p; // p = début du champ opérandes (espaces sautés)
+            bool inQ = false;
+            char qc = 0;
+            while (k < n) {
+                char c = t[k];
+                if (inQ) {
+                    if (c == qc) {
+                        if (k + 1 < n && t[k + 1] == qc) { k += 2; continue; }
+                        inQ = false;
+                    }
+                    ++k;
+                    continue;
+                }
+                if (c == '\'' || c == '"') { inQ = true; qc = c; ++k; continue; }
+                if (c == ' ' || c == '\t') break; // fin du champ opérandes
+                if ((c == 'D' || c == 'd') && k + 4 <= n &&
+                    (t[k + 1] == 'L' || t[k + 1] == 'l') &&
+                    (t[k + 2] == 'M' || t[k + 2] == 'm') && t[k + 3] == '=') {
+                    Sci_Position v = k + 4, e = v;
+                    while (e < n && t[e] != ',' && t[e] != ' ' && t[e] != '\t') ++e;
+                    std::string dlm = t.substr(static_cast<size_t>(v), static_cast<size_t>(e - v));
+                    if (!dlm.empty()) {
+                        state |= JCL_DLM;
+                        if (ddData) state |= JCL_DATA;
+                        int id = RegisterDlm(st.h, dlm);
+                        state |= (id & 0xFF) << JCL_DLMID_SHIFT;
+                    }
+                    break;
+                }
+                ++k;
+            }
         }
     }
 
@@ -256,13 +347,37 @@ void StyleJclStatement(const Styler &st, const std::string &t, int &state) {
 
 void StyleJclLine(const Styler &st, const std::string &t, int &state) {
     const Sci_Position n = static_cast<Sci_Position>(t.size());
+    const bool startsSlashStar  = n >= 2 && t[0] == '/' && t[1] == '*';
+    const bool startsSlashSlash = n >= 2 && t[0] == '/' && t[1] == '/';
     if (state & JCL_INSTREAM) {
-        if (n >= 2 && t[0] == '/' && t[1] == '*') {
+        if (state & JCL_DLM) {
+            std::string dlm = LookupDlm(st.h, (state >> JCL_DLMID_SHIFT) & 0xFF);
+            std::string trimmed = t;
+            while (!trimmed.empty() && (trimmed.back() == ' ' || trimmed.back() == '\t'))
+                trimmed.pop_back();
+            const bool isDelim = !dlm.empty() && trimmed == dlm;
+            const bool slashStarEnds = startsSlashStar && !(state & JCL_DATA);
+            if (isDelim || slashStarEnds) {
+                st.Run(0, n, S_OPERAND);
+                state &= ~(JCL_INSTREAM | JCL_DLM | JCL_DATA | 0xFF00);
+                return;
+            }
+            st.Run(0, n, S_INSTREAM);
+            return;
+        }
+        // Sans DLM : le bloc se termine à « /* » ET à toute carte « // »
+        // (capture Ex1 z/OS : //SYSUT2 DD SYSOUT=A après DD * est recoloré en JCL).
+        if (startsSlashStar) {
             st.Run(0, n, S_OPERAND);
             state &= ~JCL_INSTREAM;
-        } else {
-            st.Run(0, n, S_INSTREAM);
+            return;
         }
+        if (startsSlashSlash) {
+            state &= ~JCL_INSTREAM;
+            StyleJclStatement(st, t, state);
+            return;
+        }
+        st.Run(0, n, S_INSTREAM);
         return;
     }
     if (n >= 3 && t[0] == '/' && t[1] == '/' && t[2] == '*') {
@@ -496,7 +611,6 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     DefineStyle(hSci, S_STRING, C_STRING, false, false);
     DefineStyle(hSci, S_NUMBER, C_NUMBER, false, false);
     DefineStyle(hSci, S_INSTREAM, C_INSTREAM, false, true);
-    DefineStyle(hSci, S_SYMBOLIC, C_SYMBOLIC, true, false);
     DefineStyle(hSci, S_LABEL, C_LABEL, true, false);
     DefineStyle(hSci, S_BUILTIN, C_BUILTIN, false, false);
     DefineStyle(hSci, S_OPERATOR, C_OPERATOR, false, false);
