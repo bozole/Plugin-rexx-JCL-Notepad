@@ -179,14 +179,21 @@ Les couleurs sont définies dans `plugin/src/JclRexxLexer.cpp`
   sont bleues (même un pseudo-JCL `//...` ou un `/*` — sur `DD DATA`, `/*` est
   une donnée, pas un délimiteur) ; après la carte délimiteur, la coloration JCL
   normale reprend.
-- Le **plugin v2.11** applique la même palette (voir « à propos » : « Version du
-  plugin : 2.11 »).
+- Le **plugin v2.12** applique la même palette (voir « à propos » : « Version du
+  plugin : 2.12 »).
 - **Coloration en temps réel** : le plugin recolore à chaque frappe/collage/
   suppression via `SCN_MODIFIED` (plus de délai jusqu'à l'appui sur Entrée).
 - **Chaîne non refermée** : en REXX, un guillemet laissé ouvert maintient la
   couleur « chaîne » sur toutes les lignes suivantes jusqu'au délimiteur
   refermant — c'est le signal visuel d'erreur de syntaxe ; dès que la chaîne est
   fermée, la coloration normale reprend.
+- **Sélection de texte (v2.12)** : le fond de sélection, trop clair dans le
+  thème sur fond noir, est foncé en **#404040** (`SC_ELEMENT_SELECTION_BACK`,
+  élément 11 — vérifié dans Scintilla.h de N++) ; la sélection inactive passe
+  en **#303030** (élément 17). Le texte sélectionné garde sa couleur de style
+  (vert, blanc, turquoise…) et redevient lisible. Ces couleurs sont **rendues
+  au thème Notepad++** (`SCI_RESETELEMENTCOLOUR`) quand on quitte un buffer
+  JCL/REXX ou via « Désactiver ».
 - **Curseur** : blanc, largeur 2 px, réappliqué à chaque mise à jour de
   l'éditeur ; la ligne courante garde le fond noir (identique au reste).
 - Les v1 restent disponibles (fond blanc) ; si vous passez en v2, **supprimez

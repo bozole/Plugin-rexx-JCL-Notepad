@@ -639,6 +639,8 @@ void ResetViewColours(HWND hSci) {
     // document non géré (bande noire suivant le caret sur fond blanc).
     S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_CARET, 0);
     S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, 0);
+    S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_SELECTION_BACK, 0);
+    S(hSci, SCI_RESETELEMENTCOLOUR, SC_ELEMENT_SELECTION_INACTIVE_BACK, 0);
 }
 
 void ApplyStyles(HWND hSci, LangMode mode) {
@@ -647,6 +649,13 @@ void ApplyStyles(HWND hSci, LangMode mode) {
     S(hSci, SCI_SETIDLESTYLING, SC_IDLESTYLING_ALL);
     ApplyCaret(hSci);
     S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, 0xFF000000 | C_BG);
+    // Sélection (v2.12, demande utilisateur) : le gris par défaut du thème est
+    // trop clair sur fond noir — on le fonce (#404040) pour que le texte
+    // sélectionné (vert/blanc/turquoise) reste lisible. Le texte sélectionné
+    // garde sa couleur (on ne touche pas à SC_ELEMENT_SELECTION_TEXT).
+    // Sélection inactive (autre vue) : encore plus sombre (#303030).
+    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_SELECTION_BACK, 0xFF404040);
+    S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_SELECTION_INACTIVE_BACK, 0xFF303030);
     S(hSci, SCI_STYLESETFORE, STYLE_DEFAULT, C_DEFAULT);
     S(hSci, SCI_STYLESETBACK, STYLE_DEFAULT, C_BG);
     int size = static_cast<int>(S(hSci, SCI_STYLEGETSIZE, STYLE_DEFAULT));
