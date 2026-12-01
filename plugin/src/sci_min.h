@@ -77,6 +77,13 @@ typedef intptr_t Sci_Position;
 #define SCI_MULTIEDGEADDLINE 2694
 #define SCI_MULTIEDGECLEARALL 2695
 
+// Tabulation -> espaces. Valeurs verifiees dans le Scintilla.h officiel
+// (miroir github.com/mirror/scintilla) :
+#define SCI_SETTABWIDTH 2036
+#define SCI_SETUSETABS 2124
+#define SCI_SETTABINDENTS 2260
+#define SCI_SETBACKSPACEUNINDENTS 2262
+
 // Éléments (API Scintilla 5, prioritaire sur les anciens SCI_SETCARE*)
 // Valeurs vérifiées dans Scintilla.h officiel (dépôt notepad-plus-plus) :
 // 2753=set, 2754=get, 2755=reset

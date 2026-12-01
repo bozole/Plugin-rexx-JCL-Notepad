@@ -681,6 +681,14 @@ void ApplyEdges(HWND hSci, LangMode mode) {
 void ApplyStyles(HWND hSci, LangMode mode) {
     S(hSci, SCI_SETCODEPAGE, SC_CP_UTF8);
     S(hSci, SCI_SETIDLESTYLING, SC_IDLESTYLING_ALL);
+    // Tabulation -> espaces : z/OS n'accepte pas les caracteres de tabulation
+    // dans les membres JCL/REXX (conversion EBCDIC imprevisible). La touche
+    // Tab insere donc l'equivalent de 2 espaces, et Tab en debut de ligne
+    // indente au multiple de 2 suivant (Retour arriere desindente).
+    S(hSci, SCI_SETUSETABS, 0, 0);
+    S(hSci, SCI_SETTABWIDTH, 2, 0);
+    S(hSci, SCI_SETTABINDENTS, 1, 0);
+    S(hSci, SCI_SETBACKSPACEUNINDENTS, 1, 0);
     ApplyCaret(hSci);
     S(hSci, SCI_SETELEMENTCOLOUR, SC_ELEMENT_CARET_LINE_BACK, 0xFF000000 | C_BG);
     // Sélection (v2.12, demande utilisateur) : le gris par défaut du thème est
