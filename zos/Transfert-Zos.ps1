@@ -41,6 +41,17 @@ if (-not [string]::IsNullOrWhiteSpace($ZosPin)) {
     Write-Host "[INFO] Verification TLS par empreinte de cle publique activee." -ForegroundColor DarkGray
 }
 
+# Toutes les sorties du script passent par ici : la console (ouverte par le
+# plugin avec une duree de vie propre) reste affichee jusqu'a une touche,
+# sinon elle se referme trop vite pour lire le resultat.
+function Stop-Transfer([int]$Code) {
+    if ($Code -ne 0) {
+        Write-Host "`n[FIN] Transfert termine avec erreurs (code $Code)." -ForegroundColor Red
+    }
+    [void](Read-Host "`nAppuyez sur Entree pour fermer cette fenetre")
+    exit $Code
+}
+
 # Hote z/OS : parametre, puis variable d'environnement, puis valeur par defaut
 # (PENSEZ A REMPLACER PAR VOTRE VRAIE IP / DNS z/OS CI-DESSOUS)
 if ([string]::IsNullOrWhiteSpace($ZosHost)) { $ZosHost = $env:ZOS_HOST }
@@ -49,6 +60,13 @@ if ([string]::IsNullOrWhiteSpace($ZosHost)) { $ZosHost = "toto.tata.titi" }
 Write-Host "======================================================================" -ForegroundColor Cyan
 Write-Host "               TRANSFERT FTPS WINDOWS -> PDS z/OS" -ForegroundColor Cyan
 Write-Host "======================================================================`n" -ForegroundColor Cyan
+
+if ([string]::IsNullOrWhiteSpace($ZosPin)) {
+    Write-Host "[ATTENTION] Certificat serveur NON verifie (-k)." -ForegroundColor Yellow
+    Write-Host "            Definissez la variable d'environnement ZOS_PIN (empreinte SHA256" -ForegroundColor Yellow
+    Write-Host "            de la cle publique du serveur, voir entete du script) pour activer" -ForegroundColor Yellow
+    Write-Host "            la verification. NB : redemarrer Notepad++ apres un setx." -ForegroundColor Yellow
+}
 
 # --- 1. FICHIERS (parametres du plugin, sinon selection graphique) ---------
 
@@ -69,7 +87,7 @@ if (-not $FilePaths -or $FilePaths.Count -eq 0) {
     $TopForm.Dispose()
     if ($Result -ne [System.Windows.Forms.DialogResult]::OK -or $Dialog.FileNames.Count -eq 0) {
         Write-Host "`n[INFO] Selection annulee par l'utilisateur." -ForegroundColor Yellow
-        exit 0
+        Stop-Transfer 0
     }
     $ResolvedFiles = @()
     foreach ($Item in $Dialog.FileNames) {
@@ -89,7 +107,7 @@ if (-not $FilePaths -or $FilePaths.Count -eq 0) {
 
 if ($Files.Count -eq 0) {
     Write-Host "`n[ATTENTION] Aucun fichier trouve dans la selection." -ForegroundColor Yellow
-    exit 0
+    Stop-Transfer 0
 }
 
 Write-Host "`n$($Files.Count) fichier(s) pret(s) pour le transfert :" -ForegroundColor Green
@@ -111,7 +129,7 @@ while ([string]::IsNullOrWhiteSpace($TargetPds)) {
 if ($TargetPds -notmatch '^[A-Z0-9#$@]{1,8}(\.[A-Z0-9#$@]{1,8}){1,4}$') {
     Write-Host "[ERREUR] Nom de PDS invalide : '$TargetPds'" -ForegroundColor Red
     Write-Host "         Qualifiers de 1 a 8 caracteres (A-Z 0-9 # $ @), separes par des points."
-    exit 1
+    Stop-Transfer 1
 }
 
 # Mot de passe : variable d'environnement (posee par le plugin), sinon saisie.
@@ -190,7 +208,7 @@ if ($LASTEXITCODE -ne 0) {
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[ERREUR] Impossible de creer '$TargetPds' : $MkOutput" -ForegroundColor Red
             Remove-Item -LiteralPath $NetrcFile -Force -ErrorAction SilentlyContinue
-            exit 1
+            Stop-Transfer 1
         } else {
             Write-Host "[OK] Bibliotheque '$TargetPds' creee avec succes." -ForegroundColor Green
         }
@@ -199,7 +217,7 @@ if ($LASTEXITCODE -ne 0) {
     } else {
         Write-Host "Transfert annule par l'utilisateur." -ForegroundColor Yellow
         Remove-Item -LiteralPath $NetrcFile -Force -ErrorAction SilentlyContinue
-        exit 0
+        Stop-Transfer 0
     }
 } else {
     Write-Host "[OK] La bibliotheque '$TargetPds' existe deja." -ForegroundColor Green
@@ -288,3 +306,4 @@ foreach ($File in $Files) {
 }
 Write-Host "----------------------------------------------------------------------"
 Write-Host "Traitement termine." -ForegroundColor Cyan
+[void](Read-Host "`nAppuyez sur Entree pour fermer cette fenetre")
