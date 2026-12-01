@@ -18,6 +18,7 @@
 
 #include <windows.h>
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -244,8 +245,11 @@ INT_PTR CALLBACK DlgProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 
 void CmdSendZos(const NppData &npp) {
     // 1. Fichier courant : chemin nécessaire, sauvegarde automatique.
-    LRESULT r = ::SendMessage(npp._nppHandle, NPPM_GETCURRENTBUFFERID, 0, 0);
-    uptr_t id = static_cast<uptr_t>(r);
+    // NB : uintptr_t et non uptr_t (défini seulement dans sci_min.h, non
+    // inclus ici) ; le BufferID de N++ est un pointeur 64 bits, il faut un
+    // type assez large (cf. correction v1.2 de la troncature 32 bits).
+    uintptr_t id = static_cast<uintptr_t>(
+        ::SendMessage(npp._nppHandle, NPPM_GETCURRENTBUFFERID, 0, 0));
 
     LRESULT len = ::SendMessage(npp._nppHandle, NPPM_GETFULLPATHFROMBUFFERID,
                                 static_cast<WPARAM>(id), 0);
