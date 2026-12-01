@@ -231,17 +231,24 @@ Menu **« Envoyer vers z/OS... »** du plugin :
 
 1. Le fichier courant est **sauvegardé automatiquement** (`NPPM_SAVECURRENTFILE`,
    NPPMSG+38 — vérifié dans `Notepad_plus_msgs.h`) ;
-2. Une fenêtre de saisie s'ouvre : **hôte z/OS, utilisateur, PDS cible, membre,
-   mot de passe** — pré-remplie avec le **dernier emplacement utilisé**
-   (mémorisé dans `%APPDATA%\JclRexxIspf\transfert.ini` ; le membre est
-   proposé depuis le nom du fichier, en majuscules, tronqué à 8 caractères,
-   caractères invalides retirés) ;
+2. Une fenêtre de saisie s'ouvre (construite par `CreateWindowExW`, centrée sur
+   Notepad++, navigation Tab/Entrée/Échap prise en charge) : **hôte z/OS,
+   utilisateur, PDS cible, membre, mot de passe** — pré-remplie avec le
+   **dernier emplacement utilisé** (mémorisé dans
+   `%APPDATA%\JclRexxIspf\transfert.ini` ; le membre est proposé depuis le nom
+   du fichier, en majuscules, tronqué à 8 caractères, caractères invalides
+   retirés) ;
 3. « Transférer » lance le script **`zos/Transfert-Zos.ps1`** dans une console
    PowerShell visible (progression, alertes LRECL > 80 et caractères non
    convertibles, vérification/création du PDS) ;
 4. Le **mot de passe n'est jamais mémorisé ni passé en ligne de commande** :
    il transite par la variable d'environnement `ZOS_PASS`, lue puis supprimée
    par le script ; hors plugin, il est saisi à la volée (`Read-Host`).
+
+**Diagnostic** : chaque étape (identification du fichier, sauvegarde,
+ouverture/fermeture de la fenêtre, recherche du script, lancement de
+PowerShell) est tracée dans `%APPDATA%\JclRexxIspf\transfert.log` — en cas de
+comportement inattendu, ce journal montre la dernière étape réussie.
 
 Le script (socle fourni et validé par l'utilisateur, adapté au plugin) :
 
